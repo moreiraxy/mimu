@@ -161,6 +161,59 @@
   }
 
   /*
+   * A PALETA AZUL (28/11/2026), que substitui a grafite para quem tem o posto.
+   *
+   * "não esse verde, porque eu não gosto de verde (...) tá muito escuro, sem
+   * graça". Ela escolheu o azul do iOS. Fundo branco-gelo, luz azul e lilás
+   * atrás do vidro, laranja para o que está atrasado e vermelho só para erro.
+   * O verde não existe nesta paleta: o que era "verde de sucesso" vira azul.
+   */
+  [data-paleta="azul"] {
+    --luz-a: 10 132 255;
+    --luz-b: 175 130 255;
+    --fundo: 242 245 251;
+    --primary: 10 132 255;
+    --primary-hover: 0 113 227;
+    --primary-text: 255 255 255;
+    --primary-forte: 0 98 204;
+    --primary-light: 230 241 255;
+    --primary-border: 190 219 255;
+    --verde: 10 132 255;
+    --verde-light: 230 241 255;
+    --verde-texto: 0 98 204;
+    --ambar: 255 149 0;
+    --ambar-light: 255 244 228;
+    --ambar-soft: 255 220 170;
+    --ambar-texto: 176 90 0;
+    --erro: 255 59 48;
+    --erro-light: 255 236 235;
+    --erro-texto: 200 32 24;
+    --vidro-fundo-alpha: 0.7;
+  }
+
+  .dark [data-paleta="azul"],
+  [data-paleta="azul"].dark {
+    --luz-a: 10 132 255;
+    --luz-b: 150 110 255;
+    --primary: 10 132 255;
+    --primary-hover: 64 156 255;
+    --primary-text: 255 255 255;
+    --primary-forte: 100 170 255;
+    --primary-light: 14 34 64;
+    --primary-border: 24 60 110;
+    --verde: 10 132 255;
+    --verde-light: 14 34 64;
+    --verde-texto: 100 170 255;
+    --ambar: 255 159 10;
+    --ambar-light: 54 38 14;
+    --ambar-soft: 74 52 18;
+    --ambar-texto: 255 184 80;
+    --erro: 255 69 58;
+    --erro-light: 60 22 20;
+    --erro-texto: 255 130 120;
+  }
+
+  /*
    * Tema escuro = o brand book, literal: fundo #0A0A0A, superfície #111111,
    * borda #222222. Aqui o néon vale como texto também (16:1 sobre o fundo),
    * então `--primary-forte` é o próprio néon.

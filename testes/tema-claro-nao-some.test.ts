@@ -33,6 +33,10 @@ const PERMITIDO = new Map<string, string>([
     "app/(dashboard)/minha-empresa/page.tsx",
     "banner SEJA PRO: o fundo #111111 está no elemento pai, não na mesma linha",
   ],
+  [
+    "components/carteira/pecas.tsx",
+    "o branco é texto sobre azul fixo: o widget em degradê e os quadradinhos de ícone (TONS) têm a mesma cor nos dois temas",
+  ],
 ]);
 
 /**

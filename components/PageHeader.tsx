@@ -59,9 +59,11 @@ export function PageHeader({
         </div>
       )}
 
-      <h1 className="mt-6 text-[28px] first:mt-0 font-semibold leading-tight tracking-tight text-escuro">
-        {title}
-      </h1>
+      {title && (
+        <h1 className="mt-6 text-[28px] first:mt-0 font-semibold leading-tight tracking-tight text-escuro">
+          {title}
+        </h1>
+      )}
     </header>
   );
 }

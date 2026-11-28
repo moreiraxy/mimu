@@ -33,7 +33,7 @@ export function ProgressoCircular({
         cy={centro}
         r={raio}
         fill="none"
-        stroke="#CCFF00"
+        stroke="rgb(var(--primary))"
         strokeWidth={espessura}
         strokeDasharray={circunferencia}
         strokeDashoffset={offset}

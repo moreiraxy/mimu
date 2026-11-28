@@ -9,7 +9,7 @@ import { useToast } from "@/hooks/useToast";
 import { PageHeader } from "@/components/PageHeader";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { ESTAGIOS, ordenarTarefas, quandoCurto } from "@/lib/carteira";
-import { CAMPO, CARTAO, ROTULO, SeloEstagio } from "@/components/carteira/pecas";
+import { CAMPO, CARTAO, Iniciais, ROTULO, SeloEstagio } from "@/components/carteira/pecas";
 import type { StatusCarteira } from "@/types/database";
 import { cn } from "@/lib/utils";
 
@@ -74,7 +74,7 @@ function Carteira() {
           <button
             type="button"
             onClick={() => setNovo((v) => !v)}
-            className="flex h-10 items-center gap-1.5 rounded-full bg-escuro px-4 text-[14px] font-bold text-fundo"
+            className="flex h-10 items-center gap-1.5 rounded-full bg-primary px-4 text-[14px] font-bold text-primary-text shadow-[0_6px_20px_-8px_rgba(10,132,255,0.7)]"
           >
             <Plus className="size-4" /> Cliente
           </button>
@@ -104,7 +104,7 @@ function Carteira() {
           </select>
           <button
             type="submit"
-            className="h-11 shrink-0 rounded-[12px] bg-escuro px-5 text-[14px] font-bold text-fundo"
+            className="h-11 shrink-0 rounded-[12px] bg-primary px-5 text-[14px] font-bold text-primary-text"
           >
             Cadastrar
           </button>
@@ -129,7 +129,7 @@ function Carteira() {
               onClick={() => setFiltro(e.id)}
               className={cn(
                 "h-9 shrink-0 rounded-full px-3.5 text-[13px] font-bold transition",
-                filtro === e.id ? "bg-escuro text-fundo" : "vidro-card text-escuro",
+                filtro === e.id ? "bg-primary text-primary-text" : "vidro-card text-escuro",
               )}
             >
               {e.label}
@@ -147,7 +147,7 @@ function Carteira() {
       ) : (
         <div className={cn(CARTAO, "overflow-hidden")}>
           {/* Cabeçalho de tabela só no computador. */}
-          <div className="hidden grid-cols-[1.4fr_130px_90px_1.6fr_20px] gap-4 border-b border-neutro-border px-5 py-2.5 md:grid">
+          <div className="hidden grid-cols-[1.6fr_130px_80px_1.6fr_20px] gap-4 border-b border-neutro-border px-5 py-2.5 md:grid">
             <span className={ROTULO}>Cliente</span>
             <span className={ROTULO}>Estágio</span>
             <span className={ROTULO}>Abertas</span>
@@ -161,9 +161,11 @@ function Carteira() {
                 <li key={c.id} className="border-b border-neutro-border last:border-b-0">
                   <Link
                     href={`/carteira/${c.id}`}
-                    className="flex items-center gap-3 px-5 py-3.5 transition hover:bg-escuro/[0.03] md:grid md:grid-cols-[1.4fr_130px_90px_1.6fr_20px] md:gap-4"
+                    className="flex items-center gap-3 px-5 py-3.5 transition hover:bg-primary/[0.04] md:grid md:grid-cols-[1.6fr_130px_80px_1.6fr_20px] md:gap-4"
                   >
-                    <div className="min-w-0 flex-1">
+                    <div className="flex min-w-0 flex-1 items-center gap-3">
+                      <Iniciais nome={c.nome} />
+                      <div className="min-w-0">
                       <p className="truncate text-[15px] font-bold text-escuro">{c.nome}</p>
                       <p className="truncate text-[12px] text-neutro-muted md:hidden">
                         {proxima
@@ -175,6 +177,7 @@ function Carteira() {
                           {c.contato_nome}
                         </p>
                       )}
+                      </div>
                     </div>
                     <span className="hidden md:block">
                       <SeloEstagio status={c.status} />
@@ -198,7 +201,7 @@ function Carteira() {
                       )}
                     </span>
                     {abertas > 0 && (
-                      <span className="rounded-full bg-escuro/[0.07] px-2 py-0.5 text-[12px] font-bold tabular-nums text-escuro md:hidden">
+                      <span className="flex size-6 items-center justify-center rounded-full bg-primary text-[12px] font-bold tabular-nums text-primary-text md:hidden">
                         {abertas}
                       </span>
                     )}

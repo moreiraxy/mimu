@@ -7,12 +7,13 @@ import { useCarteira } from "@/hooks/useCarteira";
 import { useToast } from "@/hooks/useToast";
 import { PageHeader } from "@/components/PageHeader";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { formatDataComDiaSemana } from "@/lib/formatters";
+import { formatDataComDiaSemana, saudacaoPorHorario } from "@/lib/formatters";
 import { dataDeHojeNoBrasil } from "@/lib/datas";
 import { grupoDaTarefa, partesNoBrasil } from "@/lib/carteira";
 import {
   AnotarTarefa,
   CARTAO,
+  Iniciais,
   ListaDeTarefas,
   ROTULO,
   SeloEstagio,
@@ -80,10 +81,15 @@ export default function InicioPage() {
 
   return (
     <div className="lg:mx-auto lg:max-w-5xl">
-      <PageHeader title="Início" voltar={false} />
-      <p className="-mt-4 mb-4 text-[13px] text-neutro-muted">
-        {formatDataComDiaSemana(agora)}
-      </p>
+      {/* O título grande do iOS: a saudação, com o dia embaixo. */}
+      <header className="mb-5 pt-1">
+        <p className="text-[13px] font-bold uppercase tracking-[0.06em] text-primary-forte">
+          {formatDataComDiaSemana(agora)}
+        </p>
+        <h1 className="mt-1 text-[32px] font-bold leading-tight tracking-tight text-escuro">
+          {saudacaoPorHorario(agora)}
+        </h1>
+      </header>
 
       {/* De relance. Cada widget leva para onde se resolve aquele número. */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -92,9 +98,10 @@ export default function InicioPage() {
             document.getElementById("fazer")?.scrollIntoView({ behavior: "smooth" })
           }
           icone={CheckCircle2}
-          rotulo="Hoje"
+          destaque
+          rotulo="Para hoje"
           valor={String(conta.hoje)}
-          detalhe={conta.hoje === 1 ? "tarefa" : "tarefas"}
+          detalhe={conta.hoje === 1 ? "1 tarefa" : `${conta.hoje} tarefas`}
         />
         <Widget
           aoTocar={() =>
@@ -102,14 +109,15 @@ export default function InicioPage() {
           }
           icone={AlertCircle}
           rotulo="Atrasadas"
+          tom={conta.atrasadas > 0 ? "laranja" : "ciano"}
           valor={String(conta.atrasadas)}
           detalhe={conta.atrasadas > 0 ? "pedem atenção" : "tudo em dia"}
-          alerta={conta.atrasadas > 0}
         />
         <Widget
           href="/agenda"
           icone={CalendarDays}
-          rotulo="Agenda"
+          rotulo="Próxima reunião"
+          tom="roxo"
           valor={proxima ? partesNoBrasil(proxima.data_hora).hora : "—"}
           detalhe={
             proxima
@@ -123,6 +131,7 @@ export default function InicioPage() {
           href="/carteira"
           icone={Briefcase}
           rotulo="Clientes"
+          tom="rosa"
           valor={String(ativos.length)}
           detalhe="na carteira"
         />
@@ -155,7 +164,7 @@ export default function InicioPage() {
         <aside>
           <div className="mb-2 flex items-center justify-between px-1">
             <p className={ROTULO}>Clientes</p>
-            <Link href="/carteira" className="text-[12px] font-bold text-escuro">
+            <Link href="/carteira" className="text-[13px] font-bold text-primary-forte">
               Ver todos
             </Link>
           </div>
@@ -173,13 +182,16 @@ export default function InicioPage() {
                 return (
                   <li key={c.id} className="border-b border-neutro-border last:border-b-0">
                     <Link href={`/carteira/${c.id}`} className="flex items-center gap-3 py-3">
+                      <Iniciais nome={c.nome} className="size-9 text-[13px]" />
                       <span className="min-w-0 flex-1 truncate text-[15px] font-bold text-escuro">
                         {c.nome}
                       </span>
                       <SeloEstagio status={c.status} />
-                      <span className="w-6 text-right text-[13px] tabular-nums text-neutro-muted">
-                        {abertas || ""}
-                      </span>
+                      {abertas > 0 && (
+                        <span className="flex size-6 items-center justify-center rounded-full bg-primary text-[12px] font-bold tabular-nums text-primary-text">
+                          {abertas}
+                        </span>
+                      )}
                       <ChevronRight className="size-4 text-neutro-muted" />
                     </Link>
                   </li>

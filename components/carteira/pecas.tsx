@@ -20,20 +20,57 @@ import { cn } from "@/lib/utils";
 /**
  * As peças da carteira.
  *
- * VIDRO DE NOVO, a pedido dela: "a transparência ainda da Apple e aqueles
- * widgets". O posto anterior era chapado (cara de Notion); a cor continua
- * fora — a paleta grafite segue ligada —, e o que volta é a superfície de
- * vidro (`vidro-card`) e o canto redondo dos widgets do iPhone.
+ * VIDRO E COR, a pedido dela: "a transparência ainda da Apple e aqueles
+ * widgets" e, na segunda rodada, "tá muito escuro, sem graça (...) não esse
+ * verde". A paleta é a azul do iOS (`[data-paleta="azul"]`), e cada widget
+ * tem o ícone num quadradinho colorido, como os do iPhone.
  *
  * A estrutura é de CRM: lista com linha e fio, estágio do cliente em selo,
  * tarefa com dono e hora.
  */
 
-export const CARTAO = "vidro-card rounded-[22px]";
+export const CARTAO = "vidro-card rounded-[24px]";
+
+/** As cores dos quadradinhos de ícone — as do sistema da Apple, sem verde. */
+export const TONS = {
+  azul: "bg-[#0A84FF] text-white",
+  laranja: "bg-[#FF9500] text-white",
+  roxo: "bg-[#AF52DE] text-white",
+  rosa: "bg-[#FF2D55] text-white",
+  indigo: "bg-[#5856D6] text-white",
+  ciano: "bg-[#32ADE6] text-white",
+} as const;
+export type Tom = keyof typeof TONS;
+
+/** Iniciais numa bolinha colorida, a cor fixa por nome. */
+export function Iniciais({ nome, className }: { nome: string; className?: string }) {
+  const tons = Object.values(TONS);
+  let h = 0;
+  for (let i = 0; i < nome.length; i++) h = (h * 31 + nome.charCodeAt(i)) | 0;
+  const letras =
+    nome
+      .split(" ")
+      .filter((p) => p.length > 2 || p === p.toUpperCase())
+      .slice(0, 2)
+      .map((p) => p[0])
+      .join("")
+      .toUpperCase() || nome.slice(0, 1).toUpperCase();
+  return (
+    <span
+      className={cn(
+        "flex size-10 shrink-0 items-center justify-center rounded-full text-[14px] font-bold",
+        tons[Math.abs(h) % tons.length],
+        className,
+      )}
+    >
+      {letras}
+    </span>
+  );
+}
 export const ROTULO =
   "text-[11px] font-bold uppercase tracking-[0.08em] text-neutro-muted";
 export const CAMPO =
-  "w-full min-w-0 rounded-[12px] border border-neutro-border bg-escuro/[0.04] px-3 py-2.5 text-base text-escuro placeholder:text-neutro-muted outline-none transition-colors focus:border-escuro/40 md:text-sm";
+  "w-full min-w-0 rounded-[12px] border border-neutro-border bg-superficie/60 px-3 py-2.5 text-base text-escuro placeholder:text-neutro-muted outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20 md:text-sm";
 
 // ------------------------------------------------------------------ widget
 
@@ -44,7 +81,8 @@ export function Widget({
   rotulo,
   valor,
   detalhe,
-  alerta = false,
+  tom = "azul",
+  destaque = false,
   className,
 }: {
   href?: string;
@@ -53,26 +91,53 @@ export function Widget({
   rotulo: string;
   valor: string;
   detalhe?: string;
-  alerta?: boolean;
+  tom?: Tom;
+  /** O widget cheio, em degradê azul — um por tela, o mais importante. */
+  destaque?: boolean;
   className?: string;
 }) {
   const classe = cn(
-    CARTAO,
-    "block p-4 text-left transition active:scale-[0.98]",
-    alerta && "ring-1 ring-erro/50",
+    "relative block overflow-hidden rounded-[24px] p-4 text-left transition active:scale-[0.97]",
+    destaque
+      ? "bg-gradient-to-br from-[#2E9BFF] via-[#0A84FF] to-[#5856D6] text-white shadow-[0_10px_30px_-10px_rgba(10,132,255,0.6)]"
+      : "vidro-card",
     className,
   );
   const dentro = (
     <>
-      <div className="flex items-center gap-1.5">
-        <Icone className={cn("size-4", alerta ? "text-erro" : "text-neutro-muted")} />
-        <span className={ROTULO}>{rotulo}</span>
-      </div>
-      <p className="mt-2 truncate text-[28px] font-bold leading-none tracking-tight text-escuro">
+      <span
+        className={cn(
+          "flex size-8 items-center justify-center rounded-[10px]",
+          destaque ? "bg-white/25 text-white" : TONS[tom],
+        )}
+      >
+        <Icone className="size-[18px]" strokeWidth={2.4} />
+      </span>
+      <p
+        className={cn(
+          "mt-3 truncate text-[32px] font-bold leading-none tracking-tight",
+          destaque ? "text-white" : "text-escuro",
+        )}
+      >
         {valor}
       </p>
+      <p
+        className={cn(
+          "mt-1.5 truncate text-[13px] font-bold",
+          destaque ? "text-white" : "text-escuro",
+        )}
+      >
+        {rotulo}
+      </p>
       {detalhe && (
-        <p className="mt-1.5 truncate text-[12px] text-neutro-muted">{detalhe}</p>
+        <p
+          className={cn(
+            "truncate text-[12px]",
+            destaque ? "text-white/80" : "text-neutro-muted",
+          )}
+        >
+          {detalhe}
+        </p>
       )}
     </>
   );
@@ -86,13 +151,20 @@ export function Widget({
 
 // ------------------------------------------------------------ selo de estágio
 
+const COR_DO_ESTAGIO: Record<StatusCarteira, string> = {
+  negociacao: "bg-[#AF52DE]/10 text-[#8E3CC0]",
+  implantacao: "bg-ambar-light text-ambar-texto",
+  ativo: "bg-primary-light text-primary-forte",
+  pausado: "bg-escuro/[0.07] text-neutro-muted",
+  encerrado: "bg-escuro/[0.07] text-neutro-muted",
+};
+
 export function SeloEstagio({ status }: { status: StatusCarteira }) {
-  const aceso = status === "ativo" || status === "implantacao";
   return (
     <span
       className={cn(
-        "shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold",
-        aceso ? "bg-escuro text-fundo" : "bg-escuro/[0.07] text-neutro-muted",
+        "shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold",
+        COR_DO_ESTAGIO[status],
       )}
     >
       {rotuloDoEstagio(status)}
@@ -158,7 +230,7 @@ export function AnotarTarefa({
       onClick={() => setQuando(quando === id ? "sem" : id)}
       className={cn(
         "h-8 rounded-full px-3 text-[13px] font-bold transition",
-        quando === id ? "bg-escuro text-fundo" : "bg-escuro/[0.06] text-escuro",
+        quando === id ? "bg-primary text-primary-text" : "bg-primary-light text-primary-forte",
       )}
     >
       {label}
@@ -168,7 +240,9 @@ export function AnotarTarefa({
   return (
     <form onSubmit={salvar} className={cn(CARTAO, "p-3")}>
       <div className="flex items-center gap-2">
-        <Plus className="ml-1 size-4 shrink-0 text-neutro-muted" />
+        <span className="ml-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-primary-text">
+          <Plus className="size-4" strokeWidth={2.6} />
+        </span>
         <input
           value={titulo}
           onChange={(e) => setTitulo(e.target.value)}
@@ -179,7 +253,7 @@ export function AnotarTarefa({
           <button
             type="submit"
             disabled={enviando}
-            className="h-9 shrink-0 rounded-full bg-escuro px-4 text-[13px] font-bold text-fundo disabled:opacity-50"
+            className="h-9 shrink-0 rounded-full bg-primary px-4 text-[13px] font-bold text-primary-text disabled:opacity-50"
           >
             Anotar
           </button>
@@ -219,7 +293,7 @@ export function AnotarTarefa({
             )}
             {quando !== "sem" && (
               <label className="flex items-center gap-1.5">
-                <Bell className="size-3.5 text-neutro-muted" />
+                <Bell className="size-3.5 text-primary-forte" />
                 <input
                   type="time"
                   value={hora}
@@ -277,7 +351,7 @@ export function ListaDeTarefas({
     <div className="flex flex-col gap-4">
       {grupos.map(({ grupo, tarefas: lista }) => (
         <section key={grupo}>
-          <p className={cn(ROTULO, "mb-2 px-1", grupo === "atrasadas" && "text-erro")}>
+          <p className={cn(ROTULO, "mb-2 px-1", grupo === "atrasadas" ? "text-ambar-texto" : grupo === "hoje" && "text-primary-forte")}>
             {ROTULO_DO_GRUPO[grupo]} · {lista.length}
           </p>
           <ul className={cn(CARTAO, "px-4")}>
@@ -328,9 +402,9 @@ function LinhaDeTarefa({
           type="button"
           onClick={() => onConcluir(tarefa.id)}
           aria-label="Concluir"
-          className="mt-0.5 flex size-[22px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-escuro/30 transition hover:border-escuro active:scale-90"
+          className="group mt-0.5 flex size-[22px] shrink-0 items-center justify-center rounded-full border-2 border-primary/50 transition hover:border-primary hover:bg-primary active:scale-90"
         >
-          <Check className="size-3 text-transparent hover:text-escuro" />
+          <Check className="size-3 text-transparent group-hover:text-white" strokeWidth={3} />
         </button>
         <div className="min-w-0 flex-1">
           <p className="text-[15px] leading-snug text-escuro">{tarefa.titulo}</p>
@@ -339,7 +413,7 @@ function LinhaDeTarefa({
               {cliente && (
                 <Link
                   href={`/carteira/${cliente.id}`}
-                  className="rounded-full bg-escuro/[0.07] px-2 py-0.5 font-bold text-escuro"
+                  className="rounded-full bg-primary-light px-2 py-0.5 font-bold text-primary-forte"
                 >
                   {cliente.nome}
                 </Link>
@@ -348,10 +422,10 @@ function LinhaDeTarefa({
                 <span
                   className={cn(
                     "flex items-center gap-1",
-                    atrasada ? "font-bold text-erro" : "text-neutro-muted",
+                    atrasada ? "font-bold text-ambar-texto" : "text-neutro-muted",
                   )}
                 >
-                  {tarefa.lembrar_em ? <Bell className="size-3" /> : <Clock className="size-3" />}
+                  {tarefa.lembrar_em ? <Bell className="size-3 text-primary-forte" /> : <Clock className="size-3" />}
                   {quando}
                 </span>
               )}
@@ -395,7 +469,7 @@ function BotaoMiudo({
     <button
       type="button"
       onClick={onClick}
-      className="flex h-8 items-center gap-1 rounded-full bg-escuro/[0.06] px-3 text-[13px] font-bold text-escuro"
+      className="flex h-8 items-center gap-1 rounded-full bg-primary-light px-3 text-[13px] font-bold text-primary-forte"
     >
       {children}
     </button>

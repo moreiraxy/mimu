@@ -15,6 +15,7 @@ import {
   AnotarTarefa,
   CAMPO,
   CARTAO,
+  Iniciais,
   ListaDeTarefas,
   ROTULO,
   SeloEstagio,
@@ -67,15 +68,23 @@ export default function ClientePage() {
 
   return (
     <div className="lg:mx-auto lg:max-w-3xl">
-      <PageHeader title={cliente.nome} />
+      <PageHeader title="" />
 
-      <div className="-mt-3 mb-4 flex flex-wrap items-center gap-2">
+      <div className="-mt-2 mb-5 flex items-center gap-4">
+        <Iniciais nome={cliente.nome} className="size-14 text-[20px]" />
+        <div className="min-w-0">
+          <h1 className="truncate text-[28px] font-bold leading-tight tracking-tight text-escuro">
+            {cliente.nome}
+          </h1>
+          <div className="mt-1 flex flex-wrap items-center gap-2">
         <SeloEstagio status={cliente.status} />
         <span className="text-[13px] text-neutro-muted">
           {tarefas.length === 0
             ? "nada em aberto"
             : `${tarefas.length} ${tarefas.length === 1 ? "tarefa" : "tarefas"} em aberto`}
         </span>
+          </div>
+        </div>
       </div>
 
       <SeletorSegmentado opcoes={ABAS} valor={aba} onChange={setAba} className="mb-4" />
@@ -128,7 +137,7 @@ export default function ClientePage() {
             <ul className={cn(CARTAO, "px-4")}>
               {reunioes.map((r) => (
                 <li key={r.id} className="flex items-center gap-3 border-b border-neutro-border py-3 last:border-b-0">
-                  <span className="w-12 font-mono text-[13px] tabular-nums text-escuro">
+                  <span className="flex h-9 w-14 shrink-0 items-center justify-center rounded-[10px] bg-[#AF52DE]/10 font-mono text-[13px] font-bold tabular-nums text-[#8E3CC0]">
                     {partesNoBrasil(r.data_hora).hora}
                   </span>
                   <div className="min-w-0 flex-1">
@@ -206,7 +215,7 @@ function MarcarReuniao({
           ))}
         </select>
       </div>
-      <button type="submit" className="h-11 rounded-[12px] bg-escuro text-[14px] font-bold text-fundo">
+      <button type="submit" className="h-11 rounded-[12px] bg-primary text-[14px] font-bold text-primary-text">
         Marcar
       </button>
     </form>
@@ -267,17 +276,17 @@ function Ficha({
       {(telefone || f.contato_email || f.site) && (
         <div className="flex flex-wrap gap-2">
           {telefone && (
-            <a href={`https://wa.me/55${telefone.replace(/^55/, "")}`} target="_blank" rel="noreferrer" className="vidro-card flex h-10 items-center gap-1.5 rounded-full px-4 text-[13px] font-bold text-escuro">
+            <a href={`https://wa.me/55${telefone.replace(/^55/, "")}`} target="_blank" rel="noreferrer" className="flex h-10 items-center gap-1.5 rounded-full bg-primary-light px-4 text-[13px] font-bold text-primary-forte">
               <Phone className="size-4" /> WhatsApp
             </a>
           )}
           {f.contato_email && (
-            <a href={`mailto:${f.contato_email}`} className="vidro-card flex h-10 items-center gap-1.5 rounded-full px-4 text-[13px] font-bold text-escuro">
+            <a href={`mailto:${f.contato_email}`} className="flex h-10 items-center gap-1.5 rounded-full bg-primary-light px-4 text-[13px] font-bold text-primary-forte">
               <Mail className="size-4" /> E-mail
             </a>
           )}
           {f.site && (
-            <a href={f.site.startsWith("http") ? f.site : `https://${f.site}`} target="_blank" rel="noreferrer" className="vidro-card flex h-10 items-center gap-1.5 rounded-full px-4 text-[13px] font-bold text-escuro">
+            <a href={f.site.startsWith("http") ? f.site : `https://${f.site}`} target="_blank" rel="noreferrer" className="flex h-10 items-center gap-1.5 rounded-full bg-primary-light px-4 text-[13px] font-bold text-primary-forte">
               <Globe className="size-4" /> Site
             </a>
           )}
@@ -313,7 +322,7 @@ function Ficha({
         <button
           type="submit"
           disabled={!mudou}
-          className="h-11 rounded-[12px] bg-escuro px-6 text-[14px] font-bold text-fundo disabled:opacity-40"
+          className="h-11 rounded-[12px] bg-primary px-6 text-[14px] font-bold text-primary-text disabled:opacity-40"
         >
           Salvar
         </button>
