@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { MoreHorizontal, Shield, UserRound } from "lucide-react";
+import { Shield, UserRound } from "lucide-react";
 import { MarcaTraco } from "@/components/Logo";
 import { MimuIcon, PlusIcon } from "@/components/icons/NavIcons";
 import { cn } from "@/lib/utils";
@@ -38,7 +38,6 @@ export function NavLateral({
   admin,
   temAcoes,
   aoAbrirAcoes,
-  aoAbrirMenu,
 }: {
   destinos: readonly {
     href: string;
@@ -59,7 +58,8 @@ export function NavLateral({
    * botão de sair — conferido com busca no projeto. Sem isto, esconder a barra
    * de baixo no computador trancaria a pessoa dentro da conta.
    */
-  aoAbrirMenu: () => void;
+  /** Não é mais usado na régua (o "Mais e sair" saiu); fica opcional para o rodapé. */
+  aoAbrirMenu?: () => void;
 }) {
   function estaAceso(href: string) {
     if (tocado) return tocado === href;
@@ -197,16 +197,11 @@ export function NavLateral({
         <span className="hidden truncate lg:block">Conta</span>
       </Link>
 
-      <button
-        type="button"
-        onClick={aoAbrirMenu}
-        className="mt-1 flex h-11 items-center gap-3 rounded-full px-2.5 text-[14px] font-semibold text-neutro-muted transition hover:bg-escuro/[0.05]"
-      >
-        <span className="flex w-[42px] shrink-0 items-center justify-center lg:w-auto">
-          <MoreHorizontal size={22} />
-        </span>
-        <span className="hidden truncate lg:block">Mais e sair</span>
-      </button>
+      {/*
+        "Mais e sair" SAIU (28/11/2026): "é inútil pq as funções dele já estão
+        no navbar lateral". O menu repetia os destinos desta régua, e o Sair
+        mora na tela Conta (minha-empresa), logo acima.
+      */}
     </nav>
   );
 }

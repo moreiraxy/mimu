@@ -10,7 +10,9 @@ import { MesView } from "./MesView";
 
 export default function AgendaPage() {
   const [visualizacao, setVisualizacao] = useState<"dia" | "semana" | "mes">(
-    "dia",
+    // Abre no mês: "agenda deve começar no mensal e aí sim eu escolho se
+    // coloco semanal e por último diário".
+    "mes",
   );
   const [dataSelecionada, setDataSelecionada] = useState(() =>
     paraISOLocal(new Date()),
@@ -22,9 +24,9 @@ export default function AgendaPage() {
 
       <SeletorSegmentado
         opcoes={[
-          { id: "dia", label: "Dia" },
-          { id: "semana", label: "Semana" },
           { id: "mes", label: "Mês" },
+          { id: "semana", label: "Semana" },
+          { id: "dia", label: "Dia" },
         ]}
         valor={visualizacao}
         onChange={setVisualizacao}
