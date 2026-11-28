@@ -44,6 +44,8 @@ function pendencia(parcial: Partial<Pendencia>): Pendencia {
     cliente_id: null,
     lembrar_em: null,
     lembrete_enviado_em: null,
+    origem: null,
+    origem_id: null,
     criada_em: "2026-10-14T12:00:00Z",
     atualizada_em: "2026-10-14T12:00:00Z",
     ...parcial,

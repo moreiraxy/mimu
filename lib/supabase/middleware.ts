@@ -70,6 +70,9 @@ const ROTAS_PUBLICAS_SEM_AUTH = [
   "/api/cron/posto",
   // O lembrete com hora marcada, de minuto em minuto. Mesmo segredo.
   "/api/cron/lembretes",
+  // O Orquestra do Mac dela manda a agenda. Protegida pelo token (hash em
+  // `integracoes`), não pela sessão.
+  "/api/orquestra/sync",
   /*
    * A versão que está no ar. Pública porque a dúvida "o deploy entrou?"
    * aparece ANTES do login — e uma resposta que exige sessão não serve.

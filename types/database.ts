@@ -863,6 +863,27 @@ export interface Database {
       // ---- Posto de Comando (migration 20261014190000) --------------------
       // O que o dia produz. A rotina, as cinco frentes e os seis indicadores
       // NÃO estão no banco: são a descrição do cargo e vivem em lib/posto/.
+      // Chaves de programas de fora (o Orquestra). Ver 20261128190000.
+      integracoes: {
+        Row: {
+          id: string;
+          empresa_id: string;
+          nome: string;
+          token_hash: string;
+          ultimo_uso_em: string | null;
+          criado_em: string;
+        };
+        Insert: {
+          id?: string;
+          empresa_id: string;
+          nome: string;
+          token_hash: string;
+          ultimo_uso_em?: string | null;
+          criado_em?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["integracoes"]["Insert"]>;
+        Relationships: [];
+      };
       // Os clientes que ela atende. Ver migration 20261128120000.
       carteira_clientes: {
         Row: {
@@ -916,6 +937,8 @@ export interface Database {
           cliente_id: string | null;
           lembrar_em: string | null;
           lembrete_enviado_em: string | null;
+          origem: string | null;
+          origem_id: string | null;
         };
         Insert: {
           id?: string;
@@ -934,6 +957,8 @@ export interface Database {
           cliente_id?: string | null;
           lembrar_em?: string | null;
           lembrete_enviado_em?: string | null;
+          origem?: string | null;
+          origem_id?: string | null;
         };
         Update: Partial<
           Database["public"]["Tables"]["posto_pendencias"]["Insert"]
