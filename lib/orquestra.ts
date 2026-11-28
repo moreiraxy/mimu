@@ -151,3 +151,32 @@ export function planejar(desejados: Desejado[], existentes: LinhaNaMimu[]): Acao
 
   return acoes;
 }
+
+/**
+ * De qual cliente é esta tarefa, pelo título (28/11/2026).
+ *
+ * "Reunião com Alon, Zanetti e equipe Bracon" é da Bracon; "Reunião com a
+ * Esti Imóvel" é da Estimóvel. Compara a primeira palavra do nome do cliente
+ * com o título, os dois sem acento, sem espaço e com letra repetida colapsada
+ * — é o que faz "Esti Imóvel" (estiimovel → estimovel) bater com
+ * "Estimóvel". Palavra curta demais (até 3 letras) não conta: daria falso
+ * positivo em qualquer frase.
+ */
+export function clienteDoTitulo(
+  titulo: string,
+  clientes: { id: string; nome: string }[],
+): string | null {
+  const chave = (x: string) =>
+    x
+      .normalize("NFD")
+      .replace(/[̀-ͯ]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "")
+      .replace(/(.)\1+/g, "$1");
+  const t = chave(titulo);
+  for (const c of clientes) {
+    const primeira = chave(c.nome.split(/\s+/)[0] ?? "");
+    if (primeira.length > 3 && t.includes(primeira)) return c.id;
+  }
+  return null;
+}

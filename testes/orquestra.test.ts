@@ -72,3 +72,21 @@ describe("planejar", () => {
     expect(planejar(D({ done: true }), [linha({ status: "feita" })])).toEqual([]);
   });
 });
+
+import { clienteDoTitulo } from "@/lib/orquestra";
+
+describe("de qual cliente é", () => {
+  const C = [
+    { id: "b", nome: "Bracon" },
+    { id: "e", nome: "Estimóvel" },
+    { id: "v", nome: "Vitacon (equipe Fortis)" },
+  ];
+  it("acha pelo nome no título, sem ligar para acento, espaço ou maiúscula", () => {
+    expect(clienteDoTitulo("Reunião com Alon, Zanetti e equipe Bracon", C)).toBe("b");
+    expect(clienteDoTitulo("Reunião com a Esti Imóvel", C)).toBe("e");
+    expect(clienteDoTitulo("Resolver duplicidade de leads - VITACON", C)).toBe("v");
+  });
+  it("sem cliente no título, fica sem", () => {
+    expect(clienteDoTitulo("Comprar chip", C)).toBeNull();
+  });
+});

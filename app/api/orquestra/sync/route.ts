@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import {
+  clienteDoTitulo,
   paraDesejados,
   planejar,
   type AfazerDoOrquestra,
@@ -56,6 +57,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Falha ao ler." }, { status: 500 });
   }
 
+  // Para ligar a tarefa nova ao cliente que o título cita.
+  const { data: clientes } = await supabase
+    .from("carteira_clientes")
+    .select("id, nome")
+    .eq("empresa_id", chave.empresa_id);
+
   const acoes = planejar(paraDesejados(itens, afazeres), (existentes ?? []) as LinhaNaMimu[]);
   const devolver: { tipo: "item" | "todo"; id: string }[] = [];
   let gravadas = 0;
@@ -71,6 +78,7 @@ export async function POST(request: Request) {
         empresa_id: chave.empresa_id,
         origem: "orquestra",
         origem_id: a.linha.origem_id,
+        cliente_id: clienteDoTitulo(a.linha.titulo, clientes ?? []),
         titulo: a.linha.titulo,
         detalhe: a.linha.detalhe,
         lembrar_em: a.linha.lembrar_em,
