@@ -863,6 +863,41 @@ export interface Database {
       // ---- Posto de Comando (migration 20261014190000) --------------------
       // O que o dia produz. A rotina, as cinco frentes e os seis indicadores
       // NÃO estão no banco: são a descrição do cargo e vivem em lib/posto/.
+      // O funil de vendas. Ver 20261128210000 e lib/financas-crm.ts.
+      negociacoes: {
+        Row: {
+          id: string;
+          empresa_id: string;
+          cliente_id: string | null;
+          titulo: string;
+          valor: number;
+          recorrente: boolean;
+          etapa: "prospeccao" | "proposta" | "negociacao" | "ganho" | "perdido";
+          probabilidade: number;
+          previsao: string | null;
+          notas: string | null;
+          fechada_em: string | null;
+          criado_em: string;
+          atualizado_em: string;
+        };
+        Insert: {
+          id?: string;
+          empresa_id: string;
+          cliente_id?: string | null;
+          titulo: string;
+          valor?: number;
+          recorrente?: boolean;
+          etapa?: "prospeccao" | "proposta" | "negociacao" | "ganho" | "perdido";
+          probabilidade?: number;
+          previsao?: string | null;
+          notas?: string | null;
+          fechada_em?: string | null;
+          criado_em?: string;
+          atualizado_em?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["negociacoes"]["Insert"]>;
+        Relationships: [];
+      };
       // Chaves de programas de fora (o Orquestra). Ver 20261128190000.
       integracoes: {
         Row: {

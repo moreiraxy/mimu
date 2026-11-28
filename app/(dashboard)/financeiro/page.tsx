@@ -1,6 +1,8 @@
 "use client";
 
 import { PageHeader } from "@/components/PageHeader";
+import { useAuth } from "@/hooks/useAuth";
+import { PainelCRM } from "./PainelCRM";
 import { useState } from "react";
 import { useTransacoes } from "@/hooks/useTransacoes";
 import { useToast } from "@/hooks/useToast";
@@ -21,7 +23,17 @@ import {
   type FiltroTransacao,
 } from "./filtros";
 
+/**
+ * Quem tem o posto vê o painel de CRM (PainelCRM.tsx); a conta de salão
+ * continua com a tela de caixa abaixo.
+ */
 export default function FinanceiroPage() {
+  const { modulos } = useAuth();
+  if (modulos.includes("posto")) return <PainelCRM />;
+  return <FinanceiroDoSalao />;
+}
+
+function FinanceiroDoSalao() {
   const { transacoes, loading, error, refetch, excluirTransacao } =
     useTransacoes();
   const { showToast } = useToast();
