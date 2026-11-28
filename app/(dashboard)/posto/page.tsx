@@ -9,7 +9,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { formatDataComDiaSemana, saudacaoPorHorario } from "@/lib/formatters";
 import { dataDeHojeNoBrasil } from "@/lib/datas";
-import { grupoDaTarefa, partesNoBrasil } from "@/lib/carteira";
+import { grupoDaTarefa, partesNoBrasil, quandoCurto } from "@/lib/carteira";
 import {
   AnotarTarefa,
   CARTAO,
@@ -53,7 +53,17 @@ export default function InicioPage() {
   const reunioesDeHoje = reunioes.filter(
     (r) => dataDeHojeNoBrasil(new Date(r.data_hora)) === hoje,
   );
-  const proxima = reunioes.find((r) => new Date(r.data_hora) >= agora) ?? null;
+  // A próxima coisa com hora: reunião marcada na Mimu OU compromisso do
+  // Orquestra / tarefa com lembrete — os dois são "agenda" para ela.
+  const proxima =
+    [
+      ...reunioes.map((r) => ({ titulo: r.titulo, data_hora: r.data_hora })),
+      ...tarefas
+        .filter((t) => t.lembrar_em)
+        .map((t) => ({ titulo: t.titulo, data_hora: t.lembrar_em! })),
+    ]
+      .filter((r) => new Date(r.data_hora) >= agora)
+      .sort((a, b) => a.data_hora.localeCompare(b.data_hora))[0] ?? null;
   const ativos = clientes.filter((c) => c.status !== "encerrado");
 
   if (loading) {
@@ -116,12 +126,12 @@ export default function InicioPage() {
         <Widget
           href="/agenda"
           icone={CalendarDays}
-          rotulo="Próxima reunião"
+          rotulo="Próximo compromisso"
           tom="roxo"
           valor={proxima ? partesNoBrasil(proxima.data_hora).hora : "—"}
           detalhe={
             proxima
-              ? `${dataDeHojeNoBrasil(new Date(proxima.data_hora)) === hoje ? "hoje" : "próxima"} · ${proxima.titulo}`
+              ? `${quandoCurto({ lembrar_em: proxima.data_hora, prazo: null }, agora)?.split(" ")[0]} · ${proxima.titulo}`
               : reunioesDeHoje.length === 0
                 ? "sem reunião"
                 : ""

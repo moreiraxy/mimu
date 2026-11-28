@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { PREFIXO_TAREFA } from "@/hooks/useAgendamentos";
 import { DollarSign, Star } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { limpaCache } from "@/lib/cache-de-tela";
@@ -22,6 +23,11 @@ import type { Agendamento, AgendamentoComCliente, FormaPagamento } from "@/types
 export default function DetalheAgendamentoPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
+
+  // Tarefa mostrada na agenda (ver useAgendamentos): ela se resolve no Início.
+  useEffect(() => {
+    if (id.startsWith(PREFIXO_TAREFA)) router.replace("/posto");
+  }, [id, router]);
   const { empresa } = useEmpresa();
   const { showToast } = useToast();
   const { modulos } = useAuth();

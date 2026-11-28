@@ -4,7 +4,14 @@ import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { guardaNoCache, leDoCache } from "@/lib/cache-de-tela";
 import { useEmpresa } from "@/hooks/useEmpresa";
+import { instanteNoBrasil } from "@/lib/carteira";
 import type { AgendamentoComCliente } from "@/types";
+
+/**
+ * O prefixo do id de uma TAREFA que aparece na agenda. A tela de detalhe
+ * (/agenda/[id]) reconhece e manda para o Início, onde a tarefa se resolve.
+ */
+export const PREFIXO_TAREFA = "tarefa-";
 
 /** Agendamentos da empresa entre [inicioISO, fimISO], com o cliente embutido. */
 export function useAgendamentos(inicioISO: string, fimISO: string) {
@@ -45,7 +52,51 @@ export function useAgendamentos(inicioISO: string, fimISO: string) {
       return;
     }
 
-    const lista = (data ?? []) as unknown as AgendamentoComCliente[];
+    /*
+     * A AGENDA TAMBÉM MOSTRA AS TAREFAS COM HORA (28/11/2026).
+     *
+     * "pq as coisas da minha agenda n subiram ainda na mimu?" — tinham subido,
+     * mas como tarefas: os compromissos do Orquestra (e as tarefas com
+     * lembrete) moram em posto_pendencias, e esta tela só lia agendamentos.
+     * Ela procurou na Agenda, que é onde agenda mora, e viu vazio.
+     *
+     * Só para quem tem o posto. Os limites vão em hora de Brasília: uma
+     * tarefa das 22h é de hoje, mesmo sendo amanhã em UTC.
+     */
+    let tarefas: AgendamentoComCliente[] = [];
+    if ((empresa.modulos_ativos ?? []).includes("posto")) {
+      const { data: comHora } = await supabase
+        .from("posto_pendencias")
+        .select("id, titulo, detalhe, lembrar_em, cliente_id, criada_em, atualizada_em")
+        .eq("empresa_id", empresa.id)
+        .eq("status", "aberta")
+        .gte("lembrar_em", instanteNoBrasil(inicioISO, "00:00"))
+        .lte("lembrar_em", instanteNoBrasil(fimISO, "23:59"));
+      tarefas = (comHora ?? []).map((t) => ({
+        id: `${PREFIXO_TAREFA}${t.id}`,
+        empresa_id: empresa.id,
+        cliente_id: null,
+        cliente: null,
+        titulo: t.titulo,
+        descricao: t.detalhe,
+        valor_previsto: null,
+        data_hora: t.lembrar_em!,
+        duracao_minutos: 30,
+        status: "confirmado",
+        pagamento_registrado: false,
+        transacao_id: null,
+        created_at: t.criada_em,
+        updated_at: t.atualizada_em,
+        revertida_em: null,
+        carteira_cliente_id: t.cliente_id,
+        lembrete_enviado_em: null,
+      })) as unknown as AgendamentoComCliente[];
+    }
+
+    const lista = [
+      ...((data ?? []) as unknown as AgendamentoComCliente[]),
+      ...tarefas,
+    ].sort((a, b) => a.data_hora.localeCompare(b.data_hora));
     setAgendamentos(lista);
     guardaNoCache(chaveCache, lista);
     setLoading(false);
