@@ -191,23 +191,67 @@
     --vidro-fundo-alpha: 0.7;
   }
 
+  /*
+   * O ESCURO DA PALETA AZUL — "o dark ta BEM BEM BEM ruim!!!".
+   *
+   * O escuro do brand book é preto puro (#0A0A0A) com vidro a 11%: sobre ele
+   * o vidro some, a luz azul morre e a tela vira um buraco. O escuro do iOS
+   * não é preto, é um azul-marinho fundo, e é isso que entra aqui.
+   *
+   * No <html>, e não só na div da paleta, porque o fundo é pintado pelo body —
+   * que fica fora da div. O `:has` liga isso só para quem tem a paleta azul.
+   */
+  html.dark:has([data-paleta="azul"]) {
+    --fundo: 11 17 32;
+    --superficie: 22 30 50;
+    --neutro-border: 42 54 82;
+    --neutro-muted: 148 160 188;
+    --neutro-muted-strong: 196 206 228;
+    --neutro-disabled: 30 40 62;
+    --neutro-disabled-text: 110 122 150;
+    --vidro-fundo: 160 190 255;
+    --vidro-fundo-alpha: 0.12;
+    --vidro-linha: 190 210 255;
+    --vidro-linha-alpha: 0.16;
+  }
+
+  /* A luz atrás do vidro, na dose do claro: sobre marinho ela não estoura. */
+  html.dark:has([data-paleta="azul"]) .luz-ambiente {
+    background-image:
+      radial-gradient(87% 40% at 76% 9%, rgb(var(--luz-a) / 0.34), rgb(var(--luz-a) / 0.14) 40%, rgb(var(--luz-a) / 0.04) 70%, rgb(var(--luz-a) / 0) 100%),
+      radial-gradient(79% 37% at 12% 14%, rgb(var(--luz-b) / 0.3), rgb(var(--luz-b) / 0.12) 40%, rgb(var(--luz-b) / 0.03) 70%, rgb(var(--luz-b) / 0) 100%),
+      radial-gradient(77% 36% at 78% 44%, rgb(var(--luz-b) / 0.18), rgb(var(--luz-b) / 0.07) 40%, rgb(var(--luz-b) / 0.02) 70%, rgb(var(--luz-b) / 0) 100%),
+      radial-gradient(78% 36% at 22% 94%, rgb(var(--luz-a) / 0.22), rgb(var(--luz-a) / 0.08) 40%, rgb(var(--luz-a) / 0.02) 70%, rgb(var(--luz-a) / 0) 100%);
+  }
+
   .dark [data-paleta="azul"],
   [data-paleta="azul"].dark {
+    /*
+     * Repetidos do <html> de propósito: o bloco do claro, acima, redefine
+     * fundo e vidro NA DIV da paleta, e sem isto o escuro herdava vidro
+     * branco a 70% — cartão branco com texto branco. Foi o "BEM BEM ruim".
+     */
+    --fundo: 11 17 32;
+    --superficie: 22 30 50;
+    --vidro-fundo: 160 190 255;
+    --vidro-fundo-alpha: 0.12;
+    --vidro-linha: 190 210 255;
+    --vidro-linha-alpha: 0.16;
     --luz-a: 10 132 255;
     --luz-b: 150 110 255;
     --primary: 10 132 255;
     --primary-hover: 64 156 255;
     --primary-text: 255 255 255;
-    --primary-forte: 100 170 255;
-    --primary-light: 14 34 64;
-    --primary-border: 24 60 110;
+    --primary-forte: 120 182 255;
+    --primary-light: 22 52 96;
+    --primary-border: 36 78 140;
     --verde: 10 132 255;
-    --verde-light: 14 34 64;
+    --verde-light: 22 52 96;
     --verde-texto: 100 170 255;
     --ambar: 255 159 10;
-    --ambar-light: 54 38 14;
-    --ambar-soft: 74 52 18;
-    --ambar-texto: 255 184 80;
+    --ambar-light: 66 44 16;
+    --ambar-soft: 88 60 20;
+    --ambar-texto: 255 190 90;
     --erro: 255 69 58;
     --erro-light: 60 22 20;
     --erro-texto: 255 130 120;

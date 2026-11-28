@@ -152,11 +152,11 @@ export function Widget({
 // ------------------------------------------------------------ selo de estágio
 
 const COR_DO_ESTAGIO: Record<StatusCarteira, string> = {
-  negociacao: "bg-[#AF52DE]/10 text-[#8E3CC0]",
+  negociacao: "bg-[#AF52DE]/10 text-[#8E3CC0] dark:bg-[#AF52DE]/25 dark:text-[#E2B6FF]",
   implantacao: "bg-ambar-light text-ambar-texto",
   ativo: "bg-primary-light text-primary-forte",
-  pausado: "bg-escuro/[0.07] text-neutro-muted",
-  encerrado: "bg-escuro/[0.07] text-neutro-muted",
+  pausado: "bg-escuro/[0.08] text-neutro-muted-strong",
+  encerrado: "bg-escuro/[0.08] text-neutro-muted-strong",
 };
 
 export function SeloEstagio({ status }: { status: StatusCarteira }) {
