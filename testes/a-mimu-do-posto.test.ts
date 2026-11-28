@@ -41,6 +41,9 @@ function pendencia(parcial: Partial<Pendencia>): Pendencia {
     urgente: false,
     status: "aberta",
     concluida_em: null,
+    cliente_id: null,
+    lembrar_em: null,
+    lembrete_enviado_em: null,
     criada_em: "2026-10-14T12:00:00Z",
     atualizada_em: "2026-10-14T12:00:00Z",
     ...parcial,
@@ -221,23 +224,22 @@ describe("os avisos aparecem na hora, e uma vez", () => {
    * era o foco da aba, não o relógio.
    */
 
-  it("cada tipo de aviso passa pela travessa do dia", () => {
+  it("os avisos de SDR saíram, e o que ficou avisa uma vez por dia", () => {
+    // 28/11/2026: "aquela parte de SDR, de cuidar de lead, você pode tirar".
     for (const tipo of [
       "bloco_atrasado",
-      "prazo_hoje",
       "aprovacao_parada",
       "resumo_pendente",
       "indicador_vazio",
+      "compromisso_perto",
     ]) {
-      expect(ALERTAS, tipo).toContain(`!avisado.has("${tipo}")`);
+      expect(ALERTAS, tipo).not.toContain(`tipo: "${tipo}"`);
     }
+    expect(ALERTAS).toContain('.eq("tipo", "prazo_hoje")');
   });
 
-  it("o compromisso dedupe por compromisso, não por tipo", () => {
-    // Duas reuniões no mesmo dia são dois avisos: avisar de uma só porque a
-    // outra já avisou seria perder a segunda.
-    expect(ALERTAS).toContain("compromisso_perto:${p.titulo}");
-    expect(ALERTAS).toContain("titulo: proximo.titulo");
+  it("tarefa com hora não entra no aviso do dia: ela tem o lembrete dela", () => {
+    expect(ALERTAS).toContain('.is("lembrar_em", null)');
   });
 
   it("a janela da travessa é o dia de Brasília", () => {

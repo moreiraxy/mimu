@@ -1730,6 +1730,7 @@ var MIMU_ALERTA_TEMPLATES = {
   compromisso_perto: (c) => String(c?.mensagem ?? "Compromisso chegando."),
   resumo_pendente: (c) => String(c?.mensagem ?? "O resumo do dia ainda n\xE3o foi enviado."),
   indicador_vazio: (c) => String(c?.mensagem ?? "Falta anotar indicador do dia."),
+  lembrete: (c) => String(c?.mensagem ?? "Lembrete."),
   sem_venda: () => "Boa tarde! Hoje voc\xEA ainda n\xE3o registrou nenhuma venda. Est\xE1 correto ou quer registrar agora?",
   agendamento_pendente: (contexto) => `Voc\xEA tinha ${contexto?.quantidade ?? "alguns"} atendimentos hoje, mas nenhum foi marcado como conclu\xEDdo. Quer atualizar agora?`,
   conta_vencida: (contexto) => `Aten\xE7\xE3o! Voc\xEA tem uma conta vencida de ${contexto?.valor ?? "um valor"}. Quer marcar como paga?`,

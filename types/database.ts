@@ -62,7 +62,16 @@ export type TipoAlerta =
   | "aprovacao_parada"
   | "compromisso_perto"
   | "resumo_pendente"
-  | "indicador_vazio";
+  | "indicador_vazio"
+  // O lembrete com hora marcada (migration 20261128120000).
+  | "lembrete";
+// O estágio de um cliente da carteira. Ver lib/carteira.ts.
+export type StatusCarteira =
+  | "negociacao"
+  | "implantacao"
+  | "ativo"
+  | "pausado"
+  | "encerrado";
 export type TipoCategoria = "entrada" | "saida";
 export type TipoMovimentacaoEstoque = "entrada" | "saida" | "ajuste";
 // As cinco frentes do Posto de Comando, na ordem em que aparecem no documento
@@ -222,6 +231,8 @@ export interface Database {
           // Quando foi desfeita. A policy de SELECT esconde as revertidas,
           // então nenhuma consulta precisa filtrar. Ver 20260830170000.
           revertida_em: string | null;
+          carteira_cliente_id: string | null;
+          lembrete_enviado_em: string | null;
         };
         Insert: {
           id?: string;
@@ -238,6 +249,8 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
           revertida_em?: string | null;
+          carteira_cliente_id?: string | null;
+          lembrete_enviado_em?: string | null;
         };
         Update: Partial<Database["public"]["Tables"]["agendamentos"]["Insert"]>;
         Relationships: [];
@@ -850,6 +863,41 @@ export interface Database {
       // ---- Posto de Comando (migration 20261014190000) --------------------
       // O que o dia produz. A rotina, as cinco frentes e os seis indicadores
       // NÃO estão no banco: são a descrição do cargo e vivem em lib/posto/.
+      // Os clientes que ela atende. Ver migration 20261128120000.
+      carteira_clientes: {
+        Row: {
+          id: string;
+          empresa_id: string;
+          nome: string;
+          status: StatusCarteira;
+          contato_nome: string | null;
+          contato_telefone: string | null;
+          contato_email: string | null;
+          site: string | null;
+          valor_mensal: number | null;
+          notas: string | null;
+          criado_em: string;
+          atualizado_em: string;
+        };
+        Insert: {
+          id?: string;
+          empresa_id: string;
+          nome: string;
+          status?: StatusCarteira;
+          contato_nome?: string | null;
+          contato_telefone?: string | null;
+          contato_email?: string | null;
+          site?: string | null;
+          valor_mensal?: number | null;
+          notas?: string | null;
+          criado_em?: string;
+          atualizado_em?: string;
+        };
+        Update: Partial<
+          Database["public"]["Tables"]["carteira_clientes"]["Insert"]
+        >;
+        Relationships: [];
+      };
       posto_pendencias: {
         Row: {
           id: string;
@@ -865,13 +913,16 @@ export interface Database {
           concluida_em: string | null;
           criada_em: string;
           atualizada_em: string;
+          cliente_id: string | null;
+          lembrar_em: string | null;
+          lembrete_enviado_em: string | null;
         };
         Insert: {
           id?: string;
           empresa_id: string;
           titulo: string;
           detalhe?: string | null;
-          frente: FrentePosto;
+          frente?: FrentePosto;
           tipo?: TipoPendencia;
           com_quem?: string | null;
           prazo?: string | null;
@@ -880,6 +931,9 @@ export interface Database {
           concluida_em?: string | null;
           criada_em?: string;
           atualizada_em?: string;
+          cliente_id?: string | null;
+          lembrar_em?: string | null;
+          lembrete_enviado_em?: string | null;
         };
         Update: Partial<
           Database["public"]["Tables"]["posto_pendencias"]["Insert"]

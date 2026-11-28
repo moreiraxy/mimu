@@ -1,103 +1,70 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { ChevronDown } from "lucide-react";
-import { usePosto } from "@/hooks/usePosto";
-import { useAgendamentos } from "@/hooks/useAgendamentos";
-import { useClientes } from "@/hooks/useClientes";
+import Link from "next/link";
+import { useMemo } from "react";
+import { AlertCircle, Briefcase, CalendarDays, CheckCircle2, ChevronRight } from "lucide-react";
+import { useCarteira } from "@/hooks/useCarteira";
 import { useToast } from "@/hooks/useToast";
 import { PageHeader } from "@/components/PageHeader";
-import { SeletorSegmentado } from "@/components/SeletorSegmentado";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { formatDataComDiaSemana } from "@/lib/formatters";
 import { dataDeHojeNoBrasil } from "@/lib/datas";
-import { ehFimDeSemanaNoBrasil } from "@/lib/posto/rotina";
-import { Widgets } from "./Widgets";
-import { AgoraCard } from "./AgoraCard";
-import { CompromissosCard } from "./CompromissosCard";
-import { RotinaLista } from "./RotinaLista";
-import { Pendencias } from "./Pendencias";
-import { NumerosDoDia } from "./NumerosDoDia";
-import { DinheiroCard } from "./DinheiroCard";
-import { FrentesCard } from "./FrentesCard";
-import { ResumoDoDia } from "./ResumoDoDia";
+import { grupoDaTarefa, partesNoBrasil } from "@/lib/carteira";
+import {
+  AnotarTarefa,
+  CARTAO,
+  ListaDeTarefas,
+  ROTULO,
+  SeloEstagio,
+  Widget,
+  adiamento,
+} from "@/components/carteira/pecas";
+import { cn } from "@/lib/utils";
 
 /**
- * O Posto de Comando.
+ * O INÍCIO — terceira versão desta tela (28/11/2026).
  *
- * SEGUNDA VERSÃO, e o motivo está nas palavras dela sobre a primeira: "longa
- * demais, muito rolar", "texto demais", "feia, sem cara de painel", "tira tudo
- * que não faz parte do meu posto".
+ * A segunda era o painel de SDR: rotina das 9:30, roleta, seis números do
+ * cargo e resumo para o gerente. Palavras dela: "aquele painel não me ajuda,
+ * só me atrapalha (...) aquela parte de SDR, de cuidar de lead, você pode
+ * tirar".
  *
- * O que mudou de estrutura:
- *
- * ABAS, E NÃO SETE SEÇÕES EMPILHADAS. Eram sete cartões um debaixo do outro, e
- * o que ela usa de minuto em minuto (o agora, o que está em aberto) dividia
- * rolagem com o que ela consulta uma vez por mês (os cinco cargos). Agora
- * "Hoje" cabe quase numa tela, e Dinheiro e Cargos são destinos.
- *
- * O CALENDÁRIO ENTROU. Hoje e amanhã, dentro de "Hoje", porque confirmar a
- * reunião da véspera é trabalho de hoje.
- *
- * O RESUMO NASCE FECHADO. Ele é das 17:45; aparecer aberto o dia inteiro é uma
- * caixa de texto vazia ocupando meia tela desde as 9:30.
+ * O que ficou é o que ela pediu: os clientes que ela atende e o que fazer com
+ * cada um, com lembrete no celular. Widgets em cima (de relance), a lista do
+ * que fazer embaixo, agrupada pelo relógio, cada tarefa com o nome do cliente.
  */
-
-type Aba = "hoje" | "dinheiro" | "cargos";
-
-const ABAS: { id: Aba; label: string }[] = [
-  { id: "hoje", label: "Hoje" },
-  { id: "dinheiro", label: "Dinheiro" },
-  { id: "cargos", label: "Cargos" },
-];
-
-export default function PostoPage() {
-  const {
-    dados,
-    loading,
-    error,
-    agora,
-    marcarBloco,
-    criarPendencia,
-    fecharPendencia,
-    anotarNumero,
-    salvarResumo,
-  } = usePosto();
+export default function InicioPage() {
+  const carteira = useCarteira();
+  const { clientes, tarefas, reunioes, loading, error } = carteira;
   const { showToast } = useToast();
-  const [aba, setAba] = useState<Aba>("hoje");
-  const [verResumo, setVerResumo] = useState(false);
+  const agora = new Date();
+  const hoje = dataDeHojeNoBrasil(agora);
 
-  /*
-   * Hoje e amanhã numa busca só.
-   *
-   * O intervalo vai pelo dia de BRASÍLIA, não por `toISOString()`: às 21h o
-   * servidor em UTC já está em amanhã, e a agenda mostraria o dia errado
-   * justamente no fim do expediente.
-   */
-  const { hojeISO, amanhaISO } = useMemo(() => {
-    const hoje = dataDeHojeNoBrasil(agora);
-    const amanha = new Date(`${hoje}T12:00:00Z`);
-    amanha.setUTCDate(amanha.getUTCDate() + 1);
-    return { hojeISO: hoje, amanhaISO: dataDeHojeNoBrasil(amanha) };
-  }, [agora]);
+  const conta = useMemo(() => {
+    const grupos = tarefas.map((t) => grupoDaTarefa(t, agora));
+    return {
+      atrasadas: grupos.filter((g) => g === "atrasadas").length,
+      hoje: grupos.filter((g) => g === "hoje").length,
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tarefas]);
 
-  const { agendamentos } = useAgendamentos(hojeISO, amanhaISO);
-  // Os leads entram pelos widgets: "parados há 5 dias ou mais" é o estoque de
-  // trabalho da ativação de base, e é o número que decide se aquele bloco de
-  // duas horas e meia tem o que fazer.
-  const { clientes: leads } = useClientes();
-  const deHoje = agendamentos.filter((a) => a.data_hora.startsWith(hojeISO));
-  const deAmanha = agendamentos.filter((a) => a.data_hora.startsWith(amanhaISO));
+  const reunioesDeHoje = reunioes.filter(
+    (r) => dataDeHojeNoBrasil(new Date(r.data_hora)) === hoje,
+  );
+  const proxima = reunioes.find((r) => new Date(r.data_hora) >= agora) ?? null;
+  const ativos = clientes.filter((c) => c.status !== "encerrado");
 
   if (loading) {
     return (
       <div className="lg:mx-auto lg:max-w-5xl">
-        <PageHeader title="Posto" voltar={false} />
-        <div className="flex flex-col gap-4">
-          <Skeleton className="h-28 w-full rounded-[20px]" />
-          <Skeleton className="h-40 w-full rounded-[20px]" />
-          <Skeleton className="h-56 w-full rounded-[20px]" />
+        <PageHeader title="Início" voltar={false} />
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {[0, 1, 2, 3].map((i) => (
+            <Skeleton key={i} className="h-28 rounded-[22px]" />
+          ))}
         </div>
+        <Skeleton className="mt-4 h-64 w-full rounded-[22px]" />
       </div>
     );
   }
@@ -105,133 +72,123 @@ export default function PostoPage() {
   if (error) {
     return (
       <div className="lg:mx-auto lg:max-w-5xl">
-        <PageHeader title="Posto" voltar={false} />
-        <p className="vidro-card rounded-[20px] p-5 text-sm text-escuro">
-          {error}
-        </p>
+        <PageHeader title="Início" voltar={false} />
+        <p className={cn(CARTAO, "p-5 text-sm text-escuro")}>{error}</p>
       </div>
     );
   }
 
   return (
     <div className="lg:mx-auto lg:max-w-5xl">
-      <PageHeader title="Posto" voltar={false} />
-
-      <p className="mb-3 text-[13px] text-neutro-muted">
+      <PageHeader title="Início" voltar={false} />
+      <p className="-mt-4 mb-4 text-[13px] text-neutro-muted">
         {formatDataComDiaSemana(agora)}
-        {ehFimDeSemanaNoBrasil(agora) && " · fim de semana"}
       </p>
 
-      <SeletorSegmentado
-        opcoes={ABAS}
-        valor={aba}
-        onChange={setAba}
-        className="mb-4"
-      />
+      {/* De relance. Cada widget leva para onde se resolve aquele número. */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Widget
+          aoTocar={() =>
+            document.getElementById("fazer")?.scrollIntoView({ behavior: "smooth" })
+          }
+          icone={CheckCircle2}
+          rotulo="Hoje"
+          valor={String(conta.hoje)}
+          detalhe={conta.hoje === 1 ? "tarefa" : "tarefas"}
+        />
+        <Widget
+          aoTocar={() =>
+            document.getElementById("fazer")?.scrollIntoView({ behavior: "smooth" })
+          }
+          icone={AlertCircle}
+          rotulo="Atrasadas"
+          valor={String(conta.atrasadas)}
+          detalhe={conta.atrasadas > 0 ? "pedem atenção" : "tudo em dia"}
+          alerta={conta.atrasadas > 0}
+        />
+        <Widget
+          href="/agenda"
+          icone={CalendarDays}
+          rotulo="Agenda"
+          valor={proxima ? partesNoBrasil(proxima.data_hora).hora : "—"}
+          detalhe={
+            proxima
+              ? `${dataDeHojeNoBrasil(new Date(proxima.data_hora)) === hoje ? "hoje" : "próxima"} · ${proxima.titulo}`
+              : reunioesDeHoje.length === 0
+                ? "sem reunião"
+                : ""
+          }
+        />
+        <Widget
+          href="/carteira"
+          icone={Briefcase}
+          rotulo="Clientes"
+          valor={String(ativos.length)}
+          detalhe="na carteira"
+        />
+      </div>
 
-      {aba === "hoje" && (
-        <div className="flex flex-col gap-4">
-          {/* Os números de relance, antes de tudo. Tocar num deles rola até a
-              seção que resolve aquele número — ou troca para a aba do
-              dinheiro, no caso do último. */}
-          <Widgets
-            rotina={dados.rotina}
-            pendencias={dados.pendencias}
-            compromissosHoje={deHoje.map((a) => ({
-              horario: new Date(a.data_hora).toLocaleTimeString("pt-BR", {
-                hour: "2-digit",
-                minute: "2-digit",
-              }),
-            }))}
-            numeros={dados.numeros}
-            dinheiro={dados.dinheiroDoMes}
-            leads={leads}
-            hoje={hojeISO}
-            irPara={(id) =>
-              document
-                .getElementById(id)
-                ?.scrollIntoView({ behavior: "smooth", block: "start" })
-            }
-            irParaDinheiro={() => setAba("dinheiro")}
-          />
-
-          <AgoraCard
-            rotina={dados.rotina}
-            onMarcar={async (bloco) => {
-              const ok = await marcarBloco(bloco, true);
-              if (!ok) showToast("Não consegui marcar agora.");
+      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">
+        <div id="fazer" className="flex flex-col gap-4">
+          <AnotarTarefa clientes={ativos} onCriar={carteira.criarTarefa} />
+          <ListaDeTarefas
+            tarefas={tarefas}
+            clientes={clientes}
+            vazio="Nada para fazer. Anote acima e escolha quando lembrar."
+            onConcluir={async (id) => {
+              const ok = await carteira.concluirTarefa(id);
+              if (!ok) showToast("Não consegui concluir.");
+            }}
+            onApagar={async (id) => {
+              const ok = await carteira.apagarTarefa(id);
+              if (!ok) showToast("Não consegui apagar.");
+            }}
+            onAdiar={async (t, para) => {
+              const { lembrarEm, prazo } = adiamento(para);
+              const ok = await carteira.remarcarTarefa(t.id, lembrarEm, prazo);
+              showToast(ok ? "Adiado." : "Não consegui adiar.");
             }}
           />
-
-          <div id="aberto">
-            <Pendencias
-              pendencias={dados.pendencias}
-              onCriar={async (nova) => {
-                const ok = await criarPendencia(nova);
-                showToast(ok ? "Anotado." : "Não consegui anotar.");
-                return ok;
-              }}
-              onFechar={async (id) => {
-                const ok = await fecharPendencia(id);
-                if (!ok) showToast("Não consegui concluir.");
-              }}
-            />
-          </div>
-
-          <CompromissosCard hoje={deHoje} amanha={deAmanha} />
-
-          <div id="rotina">
-            <RotinaLista
-              rotina={dados.rotina}
-              onAlternar={async (bloco, feito) => {
-                const ok = await marcarBloco(bloco, feito);
-                if (!ok) showToast("Não consegui salvar.");
-              }}
-            />
-          </div>
-
-          <div id="numeros">
-            <NumerosDoDia
-              valores={dados.numeros}
-              onAnotar={async (chave, valor) => {
-                const ok = await anotarNumero(chave, valor);
-                if (!ok) showToast("Não consegui anotar o número.");
-              }}
-            />
-          </div>
-
-          {/* Fechado até ela querer: é tarefa das 17:45. */}
-          {verResumo || dados.resumoDoDia ? (
-            <ResumoDoDia
-              rotina={dados.rotina}
-              numeros={dados.numeros}
-              pendencias={dados.pendencias}
-              dataTexto={formatDataComDiaSemana(agora)}
-              salvo={dados.resumoDoDia}
-              onSalvar={async (texto, enviado) => {
-                const ok = await salvarResumo(texto, enviado);
-                showToast(ok ? "Guardado." : "Não consegui guardar.");
-                return ok;
-              }}
-            />
-          ) : (
-            <button
-              type="button"
-              onClick={() => setVerResumo(true)}
-              className="vidro-card flex items-center justify-between rounded-[20px] px-5 py-4 text-left"
-            >
-              <span className="text-[15px] font-bold text-escuro">
-                Resumo para o Dyego
-              </span>
-              <ChevronDown className="size-4 text-neutro-muted" />
-            </button>
-          )}
         </div>
-      )}
 
-      {aba === "dinheiro" && <DinheiroCard resumo={dados.dinheiroDoMes} />}
-
-      {aba === "cargos" && <FrentesCard pendencias={dados.pendencias} />}
+        {/* Os clientes, de relance: quem tem coisa em aberto. */}
+        <aside>
+          <div className="mb-2 flex items-center justify-between px-1">
+            <p className={ROTULO}>Clientes</p>
+            <Link href="/carteira" className="text-[12px] font-bold text-escuro">
+              Ver todos
+            </Link>
+          </div>
+          {ativos.length === 0 ? (
+            <Link
+              href="/carteira?novo=1"
+              className={cn(CARTAO, "block px-5 py-6 text-center text-[14px] text-neutro-muted")}
+            >
+              Cadastre seu primeiro cliente
+            </Link>
+          ) : (
+            <ul className={cn(CARTAO, "px-4")}>
+              {ativos.slice(0, 8).map((c) => {
+                const abertas = tarefas.filter((t) => t.cliente_id === c.id).length;
+                return (
+                  <li key={c.id} className="border-b border-neutro-border last:border-b-0">
+                    <Link href={`/carteira/${c.id}`} className="flex items-center gap-3 py-3">
+                      <span className="min-w-0 flex-1 truncate text-[15px] font-bold text-escuro">
+                        {c.nome}
+                      </span>
+                      <SeloEstagio status={c.status} />
+                      <span className="w-6 text-right text-[13px] tabular-nums text-neutro-muted">
+                        {abertas || ""}
+                      </span>
+                      <ChevronRight className="size-4 text-neutro-muted" />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </aside>
+      </div>
     </div>
   );
 }

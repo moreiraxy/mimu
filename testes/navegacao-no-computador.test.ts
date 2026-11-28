@@ -77,7 +77,7 @@ describe("o que não é do posto sai da navegação", () => {
     // tabela com a pergunta certa; /clientes continua existindo para as contas
     // de salão, que têm fiado e cliente fiel de verdade.
     expect(NAV).toContain('"/clientes"');
-    expect(NAV).toContain('const SO_COM_POSTO = ["/leads"]');
+    expect(NAV).toContain('const SO_COM_POSTO = ["/leads", "/carteira"]');
     expect(NAV).toContain("SO_COM_POSTO.includes(item.href)");
     // A porta também precisa estar trancada pelo módulo, não só escondida.
     expect(ler("lib/rotas-modulos.ts")).toContain('"/leads": "clientes"');

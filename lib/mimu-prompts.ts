@@ -310,6 +310,7 @@ export const MIMU_ALERTA_TEMPLATES: Record<
     String(c?.mensagem ?? "O resumo do dia ainda não foi enviado."),
   indicador_vazio: (c) =>
     String(c?.mensagem ?? "Falta anotar indicador do dia."),
+  lembrete: (c) => String(c?.mensagem ?? "Lembrete."),
   sem_venda: () =>
     "Boa tarde! Hoje você ainda não registrou nenhuma venda. Está correto ou quer registrar agora?",
   agendamento_pendente: (contexto) =>

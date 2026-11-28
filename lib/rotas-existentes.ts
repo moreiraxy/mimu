@@ -33,6 +33,7 @@ export const AREAS_DO_APP = [
   "auth",
   "bem-vindo",
   "cadastro",
+  "carteira",
   "clientes",
   "comecar",
   "compras",

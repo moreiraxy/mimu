@@ -40,6 +40,7 @@ const ICONE_POR_TIPO: Record<TipoAlerta, LucideIcon> = {
   compromisso_perto: CalendarClock,
   resumo_pendente: Send,
   indicador_vazio: TrendingDown,
+  lembrete: Bell,
 };
 
 function extrairMetadata(metadata: AlertaMimu["metadata"]): AlertaMetadata {

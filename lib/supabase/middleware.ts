@@ -68,6 +68,8 @@ const ROTAS_PUBLICAS_SEM_AUTH = [
    * Ela se protege sozinha pelo segredo no cabeçalho, como as outras duas.
    */
   "/api/cron/posto",
+  // O lembrete com hora marcada, de minuto em minuto. Mesmo segredo.
+  "/api/cron/lembretes",
   /*
    * A versão que está no ar. Pública porque a dúvida "o deploy entrou?"
    * aparece ANTES do login — e uma resposta que exige sessão não serve.

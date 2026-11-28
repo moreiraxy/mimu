@@ -1,4 +1,4 @@
-import { LayoutDashboard, Package, Target, UserRound } from "lucide-react";
+import { Briefcase, Package, Target, UserRound } from "lucide-react";
 import {
   AgendaIcon,
   ClientesIcon,
@@ -64,8 +64,20 @@ export const NAV_ITEMS = [
   {
     href: "/posto",
     prioridade: 2,
-    label: "Posto",
-    Icon: LayoutDashboard,
+    label: "Início",
+    Icon: HomeIcon,
+    modulo: "posto" as ModuloAtivo,
+  },
+  /*
+   * A carteira de clientes (28/11/2026): "cliente X, o que eu preciso fazer
+   * com esse cliente?". Vem logo depois do Início, antes da Agenda, e por
+   * isso fica na barra de baixo; o Financeiro desce para o "Mais".
+   */
+  {
+    href: "/carteira",
+    prioridade: 2.5,
+    label: "Clientes",
+    Icon: Briefcase,
     modulo: "posto" as ModuloAtivo,
   },
   {
@@ -132,7 +144,9 @@ export const NAV_ITEMS = [
  * As rotas continuam existindo e alcançáveis por URL: o que muda é o que a
  * navegação oferece.
  */
-const FORA_DO_POSTO = ["/dashboard", "/metas", "/clientes"];
+// "/leads" saiu em 28/11/2026: "aquela parte de SDR, de cuidar de lead, você
+// pode tirar". A rota segue existindo; só some do menu.
+const FORA_DO_POSTO = ["/dashboard", "/metas", "/clientes", "/leads"];
 
 /**
  * E o inverso: o que só existe para quem TEM o posto.
@@ -140,7 +154,7 @@ const FORA_DO_POSTO = ["/dashboard", "/metas", "/clientes"];
  * Sem isto, "Leads" apareceria no menu de uma conta de salão — que tem
  * clientes, fiado e cliente fiel, e para quem "lead" não quer dizer nada.
  */
-const SO_COM_POSTO = ["/leads"];
+const SO_COM_POSTO = ["/leads", "/carteira"];
 
 export function navItemsVisiveis(modulosAtivos: string[]) {
   const temPosto = modulosAtivos.includes("posto");

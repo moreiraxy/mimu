@@ -45,6 +45,8 @@ export const MODULO_POR_ROTA: Record<string, ModuloAtivo> = {
   // comentário no alto deste arquivo cobra: esconder o item do menu não fecha
   // a porta de quem digita a URL.
   "/posto": "posto",
+  // A carteira de clientes é do posto: só existe para quem tem o módulo.
+  "/carteira": "posto",
 
   /*
    * A rota de API da Mimu entra na lista, e não é detalhe.
