@@ -1,12 +1,12 @@
 "use client";
 
-import { useMemo } from "react";
-import { useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn, paraISOLocal } from "@/lib/utils";
 import { useAgendamentos } from "@/hooks/useAgendamentos";
 import { Skeleton } from "@/components/ui/Skeleton";
 import type { AgendamentoComCliente } from "@/types";
+import { DetalheDoItem, corDoItem } from "./DetalheDoItem";
 
 const DIAS_SEMANA = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"];
 const MESES = [
@@ -47,7 +47,7 @@ export function MesView({
   onMudarMes: (dataISO: string) => void;
   onSelecionarDia: (dataISO: string) => void;
 }) {
-  const router = useRouter();
+  const [aberto, setAberto] = useState<AgendamentoComCliente | null>(null);
   const referencia = new Date(`${dataReferencia}T00:00:00`);
   const ano = referencia.getFullYear();
   const mes = referencia.getMonth();
@@ -69,7 +69,7 @@ export function MesView({
     };
   }, [ano, mes]);
 
-  const { agendamentos, loading } = useAgendamentos(inicioISO, fimISO);
+  const { agendamentos, loading, refetch } = useAgendamentos(inicioISO, fimISO);
   const hojeISO = paraISOLocal(new Date());
 
   const porDia = useMemo(() => {
@@ -95,6 +95,9 @@ export function MesView({
 
   return (
     <div className="flex flex-col gap-3">
+      {aberto && (
+        <DetalheDoItem item={aberto} onFechar={() => setAberto(null)} onMudou={refetch} />
+      )}
       <div className="flex items-center justify-between">
         <button
           type="button"
@@ -120,7 +123,7 @@ export function MesView({
       {loading ? (
         <Skeleton className="h-[60vh] w-full rounded-[10px]" />
       ) : (
-        <div className="overflow-hidden rounded-[10px] border border-neutro-border">
+        <div className="vidro-card overflow-hidden rounded-[20px]">
           <div className="grid grid-cols-7 border-b border-neutro-border bg-superficie/60">
             {DIAS_SEMANA.map((dia) => (
               <p
@@ -167,13 +170,11 @@ export function MesView({
                         type="button"
                         onClick={(evento) => {
                           evento.stopPropagation();
-                          router.push(`/agenda/${item.id}`);
+                          setAberto(item);
                         }}
                         className={cn(
-                          "flex items-center gap-1 overflow-hidden rounded px-1 py-[1px] text-left text-[10px] leading-tight",
-                          item.status === "nao_compareceu"
-                            ? "bg-erro-light text-erro-texto"
-                            : "bg-escuro/[0.07] text-escuro",
+                          "flex items-center gap-1 overflow-hidden rounded-[5px] border-l-2 px-1 py-[1px] text-left text-[10px] leading-tight",
+                          corDoItem(item),
                         )}
                       >
                         <span className="font-mono tabular-nums opacity-70">

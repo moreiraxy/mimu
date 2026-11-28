@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { salvarCorrecaoMimu } from "@/lib/mimu-correcao";
 import {
@@ -9,8 +9,9 @@ import {
   minutosDoDia,
   posicionar,
 } from "@/lib/agenda/grade";
-import type { AgendamentoComCliente, StatusAgendamento } from "@/types";
+import type { AgendamentoComCliente } from "@/types";
 import { cn } from "@/lib/utils";
+import { DetalheDoItem, corDoItem } from "./DetalheDoItem";
 
 /**
  * A grade de horário — o formato do Google Agenda.
@@ -37,33 +38,29 @@ import { cn } from "@/lib/utils";
  */
 
 /** Altura de uma hora, em pixels. 56 deixa um evento de 30min com 28px. */
-const ALTURA_HORA = 56;
+const ALTURA_HORA = 64;
+/** Bloco nunca menor que isto: um compromisso de 30 min tinha 28px e o título sumia. */
+const ALTURA_MINIMA = 46;
 const LARGURA_REGUA = 48;
 
-const COR_STATUS: Record<StatusAgendamento, string> = {
-  // Sem cor de categoria: na paleta grafite o que distingue é o preenchimento.
-  // Confirmado é cheio; pendente é tracejado; concluído desbota; faltou fica
-  // com o vermelho, que é a única cor que sobrou de propósito.
-  confirmado: "bg-escuro/[0.08] border-escuro/25 text-escuro",
-  pendente:
-    "bg-transparent border-dashed border-escuro/30 text-neutro-muted-strong",
-  concluido: "bg-escuro/[0.04] border-escuro/15 text-neutro-muted",
-  nao_compareceu: "bg-erro-light border-erro/40 text-erro-texto",
-};
 
 export function GradeDeHorario({
   dias,
   agendamentos,
   agora = new Date(),
   mostrarCabecalho = true,
+  onMudou = () => {},
 }: {
   /** Um dia (visão de dia) ou sete (visão de semana). */
   dias: Date[];
   agendamentos: AgendamentoComCliente[];
   agora?: Date;
   mostrarCabecalho?: boolean;
+  /** Recarregar depois de concluir/adiar/apagar pela folha. */
+  onMudou?: () => void;
 }) {
   const router = useRouter();
+  const [aberto, setAberto] = useState<AgendamentoComCliente | null>(null);
   const corpo = useRef<HTMLDivElement>(null);
 
   // A faixa de horas abre no padrão e ESTICA para caber o que existe. Sem
@@ -106,7 +103,10 @@ export function GradeDeHorario({
   }
 
   return (
-    <div className="overflow-hidden rounded-[10px] border border-neutro-border">
+    <div className="vidro-card overflow-hidden rounded-[20px]">
+      {aberto && (
+        <DetalheDoItem item={aberto} onFechar={() => setAberto(null)} onMudou={onMudou} />
+      )}
       {mostrarCabecalho && (
         <div
           className="grid border-b border-neutro-border bg-superficie/60"
@@ -209,27 +209,27 @@ export function GradeDeHorario({
                       type="button"
                       onClick={(evento) => {
                         evento.stopPropagation();
-                        router.push(`/agenda/${item.id}`);
+                        setAberto(item);
                       }}
                       className={cn(
-                        "absolute overflow-hidden rounded border px-1.5 py-1 text-left",
-                        COR_STATUS[item.status],
+                        "absolute z-[1] overflow-hidden rounded-[8px] border-l-[3px] px-1.5 py-1 text-left shadow-sm",
+                        corDoItem(item),
                       )}
                       style={{
                         top:
                           ((inicio - horaInicial * 60) / 60) * ALTURA_HORA + 1,
-                        height: ((fim - inicio) / 60) * ALTURA_HORA - 2,
+                        height: Math.max(ALTURA_MINIMA, ((fim - inicio) / 60) * ALTURA_HORA - 2),
                         left: `calc(${coluna * largura}% + 2px)`,
                         width: `calc(${largura}% - 4px)`,
                       }}
                     >
-                      <span className="block truncate text-[11px] font-bold leading-tight">
+                      <span className="block text-[11px] font-bold tabular-nums leading-tight opacity-70">
                         {new Date(item.data_hora).toLocaleTimeString("pt-BR", {
                           hour: "2-digit",
                           minute: "2-digit",
                         })}
                       </span>
-                      <span className="block truncate text-[11px] leading-tight">
+                      <span className="line-clamp-2 break-words text-[12px] font-semibold leading-tight">
                         {item.titulo}
                       </span>
                       {item.cliente?.nome && (

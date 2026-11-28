@@ -101,7 +101,7 @@ export function DiaView({
               livre?", e essa só a grade responde — porque nela o vazio tem
               altura. Tocar num espaço livre abre o formulário com data e hora
               já preenchidas. */}
-          <GradeDeHorario dias={[dataObj]} agendamentos={agendamentos} />
+          <GradeDeHorario dias={[dataObj]} agendamentos={agendamentos} onMudou={refetch} />
 
           {agendamentos.length === 0 && (
             <p className="text-center text-[13px] text-neutro-muted">
