@@ -373,6 +373,30 @@ export async function updateSession(request: NextRequest) {
       return NextResponse.redirect(url);
     }
 
+    /*
+     * QUEM TEM O POSTO NUNCA VÊ A HOME ANTIGA (29/11/2026).
+     *
+     * "quando eu abro o app ainda aparece aquele trem de posto de controle
+     * (...) um saco! não é mais necessário, deixa cair na tela". O app abre
+     * em "/", que manda para /dashboard — a Home do produto de salão, que para
+     * ela mostrava só um cartão "seu dia mora no posto de comando, abrir o
+     * posto". Login, notificação, boas-vindas e a abertura do iPhone também
+     * apontam para /dashboard, então o desvio fica aqui, num ponto só.
+     *
+     * Sem risco de laço com o teto do plano (que manda para /dashboard quando
+     * o módulo não está liberado): todo plano libera o posto — ver o teste
+     * "todo plano pode ligar o posto".
+     */
+    if (
+      pathname === "/dashboard" &&
+      ((empresa?.modulos_ativos ?? []) as string[]).includes("posto")
+    ) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/posto";
+      url.search = "";
+      return NextResponse.redirect(url);
+    }
+
     if (comecaCom(pathname, ROTAS_SEM_GATE_DE_ASSINATURA)) {
       return response;
     }

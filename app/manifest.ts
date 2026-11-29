@@ -2,10 +2,10 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Mimu — posto de comando",
+    name: "Mimu",
     short_name: "Mimu",
     description:
-      "Rotina, pendências, compromissos, leads e dinheiro em um só lugar.",
+      "Seus clientes, o que fazer com cada um, agenda e dinheiro, com lembrete no celular.",
     start_url: "/",
     display: "standalone",
     // Cor que o sistema pinta antes do app carregar. Acompanha o splash, que
