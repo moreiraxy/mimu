@@ -43,6 +43,8 @@ export interface LinhaNaMimu {
   lembrar_em: string | null;
   prazo: string | null;
   status: "aberta" | "feita" | "descartada";
+  /** Compromisso com hora: avisa 1 h, 30 min e 5 min antes e na hora (30/11/2026). */
+  avisar_antes: boolean;
 }
 
 export interface Desejado {
@@ -52,6 +54,7 @@ export interface Desejado {
   lembrar_em: string | null;
   prazo: string | null;
   feito: boolean;
+  avisar_antes: boolean;
 }
 
 export type Acao =
@@ -78,6 +81,7 @@ export function paraDesejados(
         ),
         prazo: i.date,
         feito: Boolean(i.done),
+        avisar_antes: /^\d{2}:\d{2}$/.test(i.time ?? ""),
       })),
     ...afazeres
       .filter((t) => t.id && t.title)
@@ -88,6 +92,7 @@ export function paraDesejados(
         lembrar_em: null,
         prazo: null,
         feito: Boolean(t.done),
+        avisar_antes: false,
       })),
   ];
 }
@@ -109,7 +114,10 @@ export function planejar(desejados: Desejado[], existentes: LinhaNaMimu[]): Acao
       continue;
     }
 
-    const mudouQuando = !mesmoInstante(atual.lembrar_em, d.lembrar_em) || atual.prazo !== d.prazo;
+    const mudouQuando =
+      !mesmoInstante(atual.lembrar_em, d.lembrar_em) ||
+      atual.prazo !== d.prazo ||
+      Boolean(atual.avisar_antes) !== d.avisar_antes;
 
     if (atual.status !== "aberta") {
       if (d.feito) continue; // os dois concordam
@@ -122,7 +130,7 @@ export function planejar(desejados: Desejado[], existentes: LinhaNaMimu[]): Acao
       acoes.push({
         tipo: "atualizar",
         id: atual.id,
-        mudancas: { status: "aberta", titulo: d.titulo, detalhe: d.detalhe, lembrar_em: d.lembrar_em, prazo: d.prazo },
+        mudancas: { status: "aberta", titulo: d.titulo, detalhe: d.detalhe, lembrar_em: d.lembrar_em, prazo: d.prazo, avisar_antes: d.avisar_antes },
         reabrirLembrete: true,
       });
       continue;
@@ -137,7 +145,7 @@ export function planejar(desejados: Desejado[], existentes: LinhaNaMimu[]): Acao
       acoes.push({
         tipo: "atualizar",
         id: atual.id,
-        mudancas: { titulo: d.titulo, detalhe: d.detalhe, lembrar_em: d.lembrar_em, prazo: d.prazo },
+        mudancas: { titulo: d.titulo, detalhe: d.detalhe, lembrar_em: d.lembrar_em, prazo: d.prazo, avisar_antes: d.avisar_antes },
         reabrirLembrete: mudouQuando,
       });
     }

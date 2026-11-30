@@ -34,6 +34,8 @@ function tarefa(parcial: Partial<Tarefa>): Tarefa {
     cliente_id: null,
     lembrar_em: null,
     lembrete_enviado_em: null,
+    avisos_enviados: [],
+    avisar_antes: false,
     origem: null,
     origem_id: null,
     criada_em: "2026-11-27T12:00:00Z",

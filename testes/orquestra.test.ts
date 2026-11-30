@@ -22,6 +22,7 @@ const linha = (p: Partial<LinhaNaMimu> = {}): LinhaNaMimu => ({
   lembrar_em: "2026-12-01T18:00:00.000Z",
   prazo: "2026-12-01",
   status: "aberta",
+  avisar_antes: true,
   ...p,
 });
 
@@ -49,6 +50,17 @@ describe("planejar", () => {
   it("mudou a hora no Mac: atualiza e o lembrete volta a valer", () => {
     const [a] = planejar(D({ time: "16:00" }), [linha()]);
     expect(a).toMatchObject({ tipo: "atualizar", reabrirLembrete: true });
+  });
+
+  it("compromisso com hora avisa antes; sem hora, não", () => {
+    const [com, sem] = paraDesejados([item(), item({ id: "b", time: "" })], []);
+    expect(com!.avisar_antes).toBe(true);
+    expect(sem!.avisar_antes).toBe(false);
+  });
+
+  it("ganhou hora no Mac: atualiza e passa a avisar antes", () => {
+    const [a] = planejar(D(), [linha({ avisar_antes: false })]);
+    expect(a).toMatchObject({ tipo: "atualizar", reabrirLembrete: true, mudancas: { avisar_antes: true } });
   });
 
   it("feito no Mac: feita na Mimu", () => {

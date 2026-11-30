@@ -233,6 +233,7 @@ export interface Database {
           revertida_em: string | null;
           carteira_cliente_id: string | null;
           lembrete_enviado_em: string | null;
+          avisos_enviados: number[];
         };
         Insert: {
           id?: string;
@@ -251,6 +252,7 @@ export interface Database {
           revertida_em?: string | null;
           carteira_cliente_id?: string | null;
           lembrete_enviado_em?: string | null;
+          avisos_enviados?: number[];
         };
         Update: Partial<Database["public"]["Tables"]["agendamentos"]["Insert"]>;
         Relationships: [];
@@ -972,6 +974,8 @@ export interface Database {
           cliente_id: string | null;
           lembrar_em: string | null;
           lembrete_enviado_em: string | null;
+          avisos_enviados: number[];
+          avisar_antes: boolean;
           origem: string | null;
           origem_id: string | null;
         };
@@ -992,6 +996,8 @@ export interface Database {
           cliente_id?: string | null;
           lembrar_em?: string | null;
           lembrete_enviado_em?: string | null;
+          avisos_enviados?: number[];
+          avisar_antes?: boolean;
           origem?: string | null;
           origem_id?: string | null;
         };
@@ -1123,6 +1129,18 @@ export interface Database {
       obter_segredo_cron: {
         Args: Record<string, never>;
         Returns: string;
+      };
+      reunioes_para_avisar: {
+        Args: { p_empresas: string[] };
+        Returns: {
+          origem: string;
+          id: string;
+          empresa_id: string;
+          titulo: string;
+          quando: string;
+          cliente_id: string | null;
+          minutos: number;
+        }[];
       };
     };
     Enums: { [_ in never]: never };

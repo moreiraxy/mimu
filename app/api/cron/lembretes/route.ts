@@ -10,17 +10,24 @@ import { enviarPushParaEmpresa } from "@/lib/push";
  * orquestrador não faz isso para mim (...) eu preciso que a Mimu lembre".
  *
  * Dois tipos de lembrete:
- *   - tarefa com `lembrar_em` vencido e ainda não avisado;
- *   - reunião que começa nos próximos 30 minutos e ainda não foi avisada.
+ *   - tarefa sem hora marcada com `lembrar_em` vencido e ainda não avisado;
+ *   - reunião (da agenda da Mimu, ou compromisso com hora vindo do Orquestra):
+ *     avisa 1 h, 30 min e 5 min antes, e na hora (pedido de 30/11/2026). Quem
+ *     escolhe o marco e trava contra repetir é a função `reunioes_para_avisar`
+ *     (migration 20261130120000).
  *
- * A TRAVA CONTRA REPETIR é o update condicional: só a execução que conseguir
- * marcar `lembrete_enviado_em` (de nulo para agora) manda o push. Duas
- * execuções sobrepostas não avisam duas vezes.
+ * A TRAVA CONTRA REPETIR das tarefas é o update condicional: só a execução que
+ * conseguir marcar `lembrete_enviado_em` (de nulo para agora) manda o push.
  *
  * Só contas com o módulo 'posto'. As contas de salão têm o fluxo delas.
  */
 
-const ANTECEDENCIA_REUNIAO_MIN = 30;
+/** "Em 1 hora", "Em 30 min", "Em 5 min", "Agora". */
+function quantoFalta(minutos: number): string {
+  if (minutos <= 0) return "Agora";
+  if (minutos >= 55) return "Em 1 hora";
+  return `Em ${minutos} min`;
+}
 /** Lembrete atrasado mais que isso (servidor fora do ar) não sai mais. */
 const VALIDADE_HORAS = 12;
 
@@ -74,28 +81,22 @@ export async function POST(request: Request) {
     .in("empresa_id", ids)
     .eq("status", "aberta")
     .is("lembrete_enviado_em", null)
+    .eq("avisar_antes", false)
     .lte("lembrar_em", agoraISO)
     .gte("lembrar_em", new Date(agora.getTime() - VALIDADE_HORAS * 3600_000).toISOString())
     .select("id, empresa_id, titulo, cliente_id");
 
   // ----------------------------------------------------------------- reuniões
-  const { data: reunioes } = await supabase
-    .from("agendamentos")
-    .update({ lembrete_enviado_em: agoraISO })
-    .in("empresa_id", ids)
-    .is("lembrete_enviado_em", null)
-    .gte("data_hora", agoraISO)
-    .lte(
-      "data_hora",
-      new Date(agora.getTime() + ANTECEDENCIA_REUNIAO_MIN * 60_000).toISOString(),
-    )
-    .select("id, empresa_id, titulo, data_hora, carteira_cliente_id");
+  const { data: reunioes, error: erroReunioes } = await supabase.rpc("reunioes_para_avisar", {
+    p_empresas: ids,
+  });
+  if (erroReunioes) console.error("Lembretes: falha nas reuniões.", erroReunioes);
 
   // O nome do cliente vai no título da notificação: "Estimóvel" diz mais, de
   // relance na tela bloqueada, do que "Mimu".
   const idsDeCliente = [
     ...(tarefas ?? []).map((t) => t.cliente_id),
-    ...(reunioes ?? []).map((r) => r.carteira_cliente_id),
+    ...(reunioes ?? []).map((r) => r.cliente_id),
   ].filter((x): x is string => Boolean(x));
   const nomes = new Map<string, string>();
   if (idsDeCliente.length > 0) {
@@ -114,12 +115,15 @@ export async function POST(request: Request) {
       url: t.cliente_id ? `/carteira/${t.cliente_id}` : "/posto",
     })),
     ...(reunioes ?? []).map((r) => {
-      const cliente = r.carteira_cliente_id ? nomes.get(r.carteira_cliente_id) : null;
+      const cliente = r.cliente_id ? nomes.get(r.cliente_id) : null;
+      const hora = horaNoBrasil(r.quando);
       return {
         empresaId: r.empresa_id,
-        titulo: cliente ? `${cliente} · ${horaNoBrasil(r.data_hora)}` : `Às ${horaNoBrasil(r.data_hora)}`,
+        titulo: `${quantoFalta(r.minutos)} · ${cliente ? `${cliente} · ` : ""}${hora}`,
         corpo: r.titulo,
-        url: r.carteira_cliente_id ? `/carteira/${r.carteira_cliente_id}` : "/agenda",
+        url: r.origem === "tarefa"
+          ? (r.cliente_id ? `/carteira/${r.cliente_id}` : "/posto")
+          : (r.cliente_id ? `/carteira/${r.cliente_id}` : "/agenda"),
       };
     }),
   ];

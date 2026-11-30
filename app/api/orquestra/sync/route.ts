@@ -49,7 +49,7 @@ export async function POST(request: Request) {
 
   const { data: existentes, error } = await supabase
     .from("posto_pendencias")
-    .select("id, origem_id, titulo, detalhe, lembrar_em, prazo, status")
+    .select("id, origem_id, titulo, detalhe, lembrar_em, prazo, status, avisar_antes")
     .eq("empresa_id", chave.empresa_id)
     .eq("origem", "orquestra");
   if (error) {
@@ -83,6 +83,7 @@ export async function POST(request: Request) {
         detalhe: a.linha.detalhe,
         lembrar_em: a.linha.lembrar_em,
         prazo: a.linha.prazo,
+        avisar_antes: a.linha.avisar_antes,
         // O que já passou ao chegar não toca: seria um susto atrasado.
         lembrete_enviado_em:
           a.linha.lembrar_em && new Date(a.linha.lembrar_em) <= new Date()
@@ -99,6 +100,8 @@ export async function POST(request: Request) {
       const quando = (a.mudancas.lembrar_em ?? null) as string | null;
       mudancas.lembrete_enviado_em =
         quando && new Date(quando) <= new Date() ? new Date().toISOString() : null;
+      // Hora nova: os avisos de antes (1 h, 30 min, 5 min) valem de novo.
+      mudancas.avisos_enviados = [];
     }
     if (a.mudancas.status === "feita") mudancas.concluida_em = new Date().toISOString();
     const { error: e } = await supabase.from("posto_pendencias").update(mudancas).eq("id", a.id);
