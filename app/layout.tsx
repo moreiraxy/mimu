@@ -22,6 +22,14 @@ const nunito = localFont({
   display: "swap",
 });
 
+// A letra da paleta Aura (02/12/2026): a das referências que ela mandou.
+const inter = localFont({
+  src: "../public/fonts/inter-variable.woff2",
+  weight: "300 700",
+  variable: "--font-inter",
+  display: "swap",
+});
+
 const spaceGrotesk = localFont({
   src: "../public/fonts/space-grotesk-variable.woff2",
   weight: "500 700",
@@ -185,7 +193,7 @@ export default function RootLayout({
      */
     <html
       lang="pt-BR"
-      className={`dark ${nunito.variable} ${spaceGrotesk.variable}`}
+      className={`dark ${nunito.variable} ${inter.variable} ${spaceGrotesk.variable}`}
     >
       <head>
         {/*

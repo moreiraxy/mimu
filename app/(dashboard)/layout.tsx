@@ -85,8 +85,8 @@ export default async function DashboardGroupLayout({
       inteira do conteúdo.
     */
     /*
-      A PALETA AZUL (28/11/2026; antes era a grafite, preto e branco), ligada
-      por quem tem o Posto de Comando. Ela escolheu o azul do iOS.
+      A PALETA AURA (02/12/2026; antes azul do iOS, e antes grafite), ligada
+      por quem tem o Posto de Comando. Roxo Afterglow, das referências dela.
       "pode ser no preto e branco e tirar essas cores q eu ODIEI" — a
       referência que ela deu foi o Notion. O atributo redefine as variáveis de
       cor para toda a árvore (ver `[data-paleta="grafite"]` em globals.css),
@@ -95,7 +95,7 @@ export default async function DashboardGroupLayout({
     */
     <div
       className="relative min-h-screen"
-      data-paleta={modulos.includes("posto") ? "azul" : undefined}
+      data-paleta={modulos.includes("posto") ? "aura" : undefined}
     >
       {/*
         O cadeado biométrico, pintado antes de tudo.

@@ -34,10 +34,10 @@ import { cn } from "@/lib/utils";
  */
 
 const COR_ETAPA: Record<EtapaNegociacao, string> = {
-  prospeccao: "bg-[#32ADE6]",
-  proposta: "bg-[#5856D6]",
-  negociacao: "bg-[#AF52DE]",
-  ganho: "bg-[#0A84FF]",
+  prospeccao: "bg-[#C4B5FD]",
+  proposta: "bg-[#A78BFA]",
+  negociacao: "bg-[#C026D3]",
+  ganho: "bg-[#6C47FF]",
   perdido: "bg-neutro-muted",
 };
 
@@ -84,17 +84,15 @@ export function PainelCRM() {
     <div className="flex flex-col gap-6 lg:mx-auto lg:max-w-6xl">
       <header className="flex flex-wrap items-end justify-between gap-3 pt-1">
         <div>
-          <p className="text-[13px] font-bold uppercase tracking-[0.06em] text-primary-forte">
-            {nomeDoMes(hoje.slice(0, 7))}
-          </p>
-          <h1 className="mt-1 text-[32px] font-bold leading-tight tracking-tight text-escuro">
+          <p className="text-[16px] text-primary-forte">{nomeDoMes(hoje.slice(0, 7))}</p>
+          <h1 className="mt-1 text-[38px] font-normal leading-tight tracking-[-0.035em] text-escuro">
             Financeiro
           </h1>
         </div>
         <div className="flex gap-2">
           <Link
             href="/financeiro/nova-entrada"
-            className="flex h-10 items-center gap-1.5 rounded-full bg-primary px-4 text-[14px] font-bold text-primary-text shadow-[0_6px_20px_-8px_rgba(10,132,255,0.7)]"
+            className="flex h-10 items-center gap-1.5 rounded-full bg-primary px-4 text-[14px] font-bold text-primary-text shadow-[0_6px_20px_-8px_rgb(var(--primary)/0.8)]"
           >
             <ArrowDownRight className="size-4" /> Entrou
           </Link>
@@ -111,8 +109,8 @@ export function PainelCRM() {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Widget destaque icone={Wallet} rotulo="Recebido no mês" valor={moeda(r.recebidoNoMes)} detalhe={`saiu ${moeda(r.gastoNoMes)}`} />
         <Widget tom="laranja" icone={ArrowDownRight} rotulo="A receber" valor={moeda(r.aReceber)} detalhe="lançado e pendente" />
-        <Widget tom="roxo" icone={Repeat} rotulo="Recorrente" valor={moeda(r.recorrente)} detalhe="por mês, clientes ativos" />
-        <Widget tom="rosa" icone={Target} rotulo="Funil" valor={moeda(r.funilPonderado)} detalhe={`pela chance · ${moeda(r.funilTotal)} no total`} />
+        <Widget tom="roxo" icone={Repeat} rotulo="Recorrente" valor={moeda(r.recorrente)} detalhe="por mês, clientes ativos" grafico={linhas.map((l) => l.recorrente)} />
+        <Widget tom="rosa" icone={Target} rotulo="Funil" valor={moeda(r.funilPonderado)} detalhe={`pela chance · ${moeda(r.funilTotal)} no total`} grafico={linhas.map((l) => l.funil)} />
       </div>
 
       {/* ------------------------------------------------ ganhos previstos */}
@@ -135,7 +133,7 @@ export function PainelCRM() {
                   <td className="px-4 py-3 font-bold text-escuro">
                     {nomeDoMes(l.mes)}
                     <div className="mt-1.5 h-1.5 w-28 overflow-hidden rounded-full bg-escuro/[0.06]">
-                      <div className="h-full rounded-full bg-gradient-to-r from-[#0A84FF] to-[#5856D6]" style={{ width: `${(l.total / maior) * 100}%` }} />
+                      <div className="h-full rounded-full bg-gradient-to-r from-[#A78BFA] to-[#6C47FF]" style={{ width: `${(l.total / maior) * 100}%` }} />
                     </div>
                   </td>
                   <Celula v={l.recorrente} />

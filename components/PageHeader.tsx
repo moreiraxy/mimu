@@ -60,7 +60,7 @@ export function PageHeader({
       )}
 
       {title && (
-        <h1 className="mt-6 text-[28px] first:mt-0 font-semibold leading-tight tracking-tight text-escuro">
+        <h1 className="mt-6 text-[28px] first:mt-0 font-semibold leading-tight tracking-tight text-escuro [[data-paleta=aura]_&]:text-[36px] [[data-paleta=aura]_&]:font-normal [[data-paleta=aura]_&]:leading-[1.05] [[data-paleta=aura]_&]:tracking-[-0.035em]">
           {title}
         </h1>
       )}

@@ -15,8 +15,9 @@ import {
   CARTAO,
   Iniciais,
   ListaDeTarefas,
-  ROTULO,
+  RostosEmpilhados,
   SeloEstagio,
+  TITULO_SECAO,
   Widget,
   adiamento,
 } from "@/components/carteira/pecas";
@@ -34,6 +35,15 @@ import { cn } from "@/lib/utils";
  * cada um, com lembrete no celular. Widgets em cima (de relance), a lista do
  * que fazer embaixo, agrupada pelo relógio, cada tarefa com o nome do cliente.
  */
+/** A frase grande do topo, tirada dos números do dia. */
+function fraseDoDia(hoje: number, atrasadas: number): string {
+  if (atrasadas > 0 && hoje > 0) return `${hoje} para hoje e ${atrasadas} esperando.`;
+  if (atrasadas > 0) return atrasadas === 1 ? "Uma coisa esperando por você." : `${atrasadas} coisas esperando por você.`;
+  if (hoje === 1) return "Uma tarefa hoje. Dia leve.";
+  if (hoje > 1) return `${hoje} tarefas hoje. Bora?`;
+  return "Tudo em dia. Hora de adiantar.";
+}
+
 export default function InicioPage() {
   const carteira = useCarteira();
   const { clientes, tarefas, reunioes, loading, error } = carteira;
@@ -91,13 +101,18 @@ export default function InicioPage() {
 
   return (
     <div className="lg:mx-auto lg:max-w-5xl">
-      {/* O título grande do iOS: a saudação, com o dia embaixo. */}
-      <header className="mb-5 pt-1">
-        <p className="text-[13px] font-bold uppercase tracking-[0.06em] text-primary-forte">
-          {formatDataComDiaSemana(agora)}
+      {/* A abertura das referências ("Good morning! / You're on a wave of
+          productivity!"): a saudação pequena e lilás, e uma frase GRANDE e
+          fina sobre o dia dela — dita a partir dos números, não enfeite. */}
+      <header className="mb-7 pt-2 text-center lg:text-left">
+        <p className="relative inline-block text-[16px] text-primary-forte">
+          <span aria-hidden="true" className="absolute -left-2 -top-1 size-[3px] rounded-full bg-primary-forte/70" />
+          {saudacaoPorHorario(agora)}!
+          <span aria-hidden="true" className="absolute -right-2.5 top-0 size-[2px] rounded-full bg-primary-forte/70" />
+          <span aria-hidden="true" className="absolute -bottom-1 right-6 size-[2px] rounded-full bg-primary-forte/50" />
         </p>
-        <h1 className="mt-1 text-[32px] font-bold leading-tight tracking-tight text-escuro">
-          {saudacaoPorHorario(agora)}
+        <h1 className="mx-auto mt-2 max-w-[15ch] text-[38px] font-normal leading-[1.08] tracking-[-0.035em] text-escuro lg:mx-0 lg:max-w-none lg:text-[44px]">
+          {fraseDoDia(conta.hoje, conta.atrasadas)}
         </h1>
       </header>
 
@@ -110,8 +125,9 @@ export default function InicioPage() {
           icone={CheckCircle2}
           destaque
           rotulo="Para hoje"
+          detalhe={formatDataComDiaSemana(agora)}
           valor={String(conta.hoje)}
-          detalhe={conta.hoje === 1 ? "1 tarefa" : `${conta.hoje} tarefas`}
+          unidade={conta.hoje === 1 ? "tarefa" : "tarefas"}
         />
         <Widget
           aoTocar={() =>
@@ -121,21 +137,21 @@ export default function InicioPage() {
           rotulo="Atrasadas"
           tom={conta.atrasadas > 0 ? "laranja" : "ciano"}
           valor={String(conta.atrasadas)}
+          unidade={conta.atrasadas === 1 ? "tarefa" : "tarefas"}
           detalhe={conta.atrasadas > 0 ? "pedem atenção" : "tudo em dia"}
         />
         <Widget
           href="/agenda"
           icone={CalendarDays}
-          rotulo="Próximo compromisso"
+          rotulo="Próximo"
           tom="roxo"
           valor={proxima ? partesNoBrasil(proxima.data_hora).hora : "—"}
-          detalhe={
+          unidade={
             proxima
-              ? `${quandoCurto({ lembrar_em: proxima.data_hora, prazo: null }, agora)?.split(" ")[0]} · ${proxima.titulo}`
-              : reunioesDeHoje.length === 0
-                ? "sem reunião"
-                : ""
+              ? quandoCurto({ lembrar_em: proxima.data_hora, prazo: null }, agora)?.split(" ")[0]
+              : undefined
           }
+          detalhe={proxima ? proxima.titulo : reunioesDeHoje.length === 0 ? "sem compromisso" : ""}
         />
         <Widget
           href="/carteira"
@@ -143,7 +159,8 @@ export default function InicioPage() {
           rotulo="Clientes"
           tom="rosa"
           valor={String(ativos.length)}
-          detalhe="na carteira"
+          unidade={ativos.length === 1 ? "ativo" : "ativos"}
+          extra={<RostosEmpilhados nomes={ativos.map((c) => c.nome)} />}
         />
       </div>
 
@@ -172,9 +189,9 @@ export default function InicioPage() {
 
         {/* Os clientes, de relance: quem tem coisa em aberto. */}
         <aside>
-          <div className="mb-2 flex items-center justify-between px-1">
-            <p className={ROTULO}>Clientes</p>
-            <Link href="/carteira" className="text-[13px] font-bold text-primary-forte">
+          <div className="mb-2.5 flex items-baseline justify-between px-1">
+            <p className={TITULO_SECAO}>Clientes</p>
+            <Link href="/carteira" className="text-[14px] text-escuro">
               Ver todos
             </Link>
           </div>
@@ -193,7 +210,7 @@ export default function InicioPage() {
                   <li key={c.id} className="border-b border-neutro-border last:border-b-0">
                     <Link href={`/carteira/${c.id}`} className="flex items-center gap-3 py-3">
                       <Iniciais nome={c.nome} className="size-9 text-[13px]" />
-                      <span className="min-w-0 flex-1 truncate text-[15px] font-bold text-escuro">
+                      <span className="min-w-0 flex-1 truncate text-[15px] font-medium text-escuro">
                         {c.nome}
                       </span>
                       <SeloEstagio status={c.status} />

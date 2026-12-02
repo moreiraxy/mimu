@@ -161,26 +161,31 @@
   }
 
   /*
-   * A PALETA AZUL (28/11/2026), que substitui a grafite para quem tem o posto.
+   * A PALETA AURA (02/12/2026), que substitui a azul para quem tem o posto.
    *
-   * "não esse verde, porque eu não gosto de verde (...) tá muito escuro, sem
-   * graça". Ela escolheu o azul do iOS. Fundo branco-gelo, luz azul e lilás
-   * atrás do vidro, laranja para o que está atrasado e vermelho só para erro.
-   * O verde não existe nesta paleta: o que era "verde de sucesso" vira azul.
+   * Ela mandou quatro referências do Pinterest (o conceito "Aura AI", estilo
+   * Afterglow, e dois apps no mesmo idioma) e pediu: "pode levar ao pé da
+   * letra esse designer!! gostei de tudo". O que isso quer dizer aqui:
+   *   - escuro que NÃO é preto: roxo quase preto, com luz violeta vazando;
+   *   - cartão de vidro quase sem cor, separado do fundo pela borda fina;
+   *   - um roxo só, usado pouco (botão, pílula escolhida, um cartão cheio);
+   *   - letra Inter, grande e fina — hierarquia por tamanho, não por peso.
+   * No claro, o fundo lilás da terceira referência.
+   * O verde continua fora: o que era "verde de sucesso" vira o roxo.
    */
-  [data-paleta="azul"] {
-    --luz-a: 10 132 255;
-    --luz-b: 175 130 255;
-    --fundo: 242 245 251;
-    --primary: 10 132 255;
-    --primary-hover: 0 113 227;
+  [data-paleta="aura"] {
+    --luz-a: 124 77 255;
+    --luz-b: 200 120 255;
+    --fundo: 238 233 252;
+    --primary: 108 71 255;
+    --primary-hover: 92 56 235;
     --primary-text: 255 255 255;
-    --primary-forte: 0 98 204;
-    --primary-light: 230 241 255;
-    --primary-border: 190 219 255;
-    --verde: 10 132 255;
-    --verde-light: 230 241 255;
-    --verde-texto: 0 98 204;
+    --primary-forte: 84 48 214;
+    --primary-light: 236 230 255;
+    --primary-border: 211 196 255;
+    --verde: 108 71 255;
+    --verde-light: 236 230 255;
+    --verde-texto: 84 48 214;
     --ambar: 255 149 0;
     --ambar-light: 255 244 228;
     --ambar-soft: 255 220 170;
@@ -188,66 +193,97 @@
     --erro: 255 59 48;
     --erro-light: 255 236 235;
     --erro-texto: 200 32 24;
-    --vidro-fundo-alpha: 0.7;
+    --vidro-fundo-alpha: 0.66;
+    --vidro-linha: 90 60 180;
+    --vidro-linha-alpha: 0.12;
+    font-family: var(--font-inter), system-ui, sans-serif;
+    letter-spacing: -0.01em;
   }
 
   /*
-   * O ESCURO DA PALETA AZUL — "o dark ta BEM BEM BEM ruim!!!".
-   *
-   * O escuro do brand book é preto puro (#0A0A0A) com vidro a 11%: sobre ele
-   * o vidro some, a luz azul morre e a tela vira um buraco. O escuro do iOS
-   * não é preto, é um azul-marinho fundo, e é isso que entra aqui.
+   * O fundo é pintado pelo body, fora da div da paleta: sem isto o claro
+   * ficava com o bege antigo por trás do lilás. O escuro tem o bloco dele.
+   */
+  html:has([data-paleta="aura"]) {
+    --fundo: 238 233 252;
+  }
+
+  /* O que se abre fora da div (folhas e avisos no <body>) usa a mesma letra. */
+  html:has([data-paleta="aura"]) body {
+    font-family: var(--font-inter), system-ui, sans-serif;
+    letter-spacing: -0.01em;
+  }
+
+  /*
+   * O PESO DA REFERÊNCIA. Nas quatro telas nada é negrito de verdade: o
+   * título é regular, o rótulo é médio. A Mimu tem `font-bold` em cada canto
+   * (era o jeito de ter hierarquia com a Nunito), e trocar classe por classe
+   * deixaria a próxima tela nascer pesada de novo. Aqui a régua é uma só.
+   */
+  [data-paleta="aura"] .font-extrabold,
+  [data-paleta="aura"] .font-bold {
+    font-weight: 600;
+  }
+  [data-paleta="aura"] .font-semibold {
+    font-weight: 500;
+  }
+
+  /*
+   * O ESCURO DA AURA — o tema de verdade das referências.
    *
    * No <html>, e não só na div da paleta, porque o fundo é pintado pelo body —
-   * que fica fora da div. O `:has` liga isso só para quem tem a paleta azul.
+   * que fica fora da div. O `:has` liga isso só para quem tem a paleta.
    */
-  html.dark:has([data-paleta="azul"]) {
-    --fundo: 11 17 32;
-    --superficie: 22 30 50;
-    --neutro-border: 42 54 82;
-    --neutro-muted: 148 160 188;
-    --neutro-muted-strong: 196 206 228;
-    --neutro-disabled: 30 40 62;
-    --neutro-disabled-text: 110 122 150;
-    --vidro-fundo: 160 190 255;
-    --vidro-fundo-alpha: 0.12;
-    --vidro-linha: 190 210 255;
-    --vidro-linha-alpha: 0.16;
+  html.dark:has([data-paleta="aura"]) {
+    --fundo: 14 11 26;
+    --superficie: 28 22 46;
+    --neutro-border: 52 44 78;
+    --neutro-muted: 160 152 190;
+    --neutro-muted-strong: 208 200 232;
+    --neutro-disabled: 34 28 54;
+    --neutro-disabled-text: 116 108 146;
+    --vidro-fundo: 210 190 255;
+    --vidro-fundo-alpha: 0.075;
+    --vidro-linha: 255 255 255;
+    --vidro-linha-alpha: 0.1;
   }
 
-  /* A luz atrás do vidro, na dose do claro: sobre marinho ela não estoura. */
-  html.dark:has([data-paleta="azul"]) .luz-ambiente {
+  /*
+   * O AFTERGLOW: a luz forte no topo, como se vazasse de trás da ilha do
+   * iPhone, e uma segunda na lateral direita, no meio da tela — é onde as
+   * referências deixam o roxo escorrer por trás dos cartões.
+   */
+  html.dark:has([data-paleta="aura"]) .luz-ambiente {
     background-image:
-      radial-gradient(87% 40% at 76% 9%, rgb(var(--luz-a) / 0.34), rgb(var(--luz-a) / 0.14) 40%, rgb(var(--luz-a) / 0.04) 70%, rgb(var(--luz-a) / 0) 100%),
-      radial-gradient(79% 37% at 12% 14%, rgb(var(--luz-b) / 0.3), rgb(var(--luz-b) / 0.12) 40%, rgb(var(--luz-b) / 0.03) 70%, rgb(var(--luz-b) / 0) 100%),
-      radial-gradient(77% 36% at 78% 44%, rgb(var(--luz-b) / 0.18), rgb(var(--luz-b) / 0.07) 40%, rgb(var(--luz-b) / 0.02) 70%, rgb(var(--luz-b) / 0) 100%),
-      radial-gradient(78% 36% at 22% 94%, rgb(var(--luz-a) / 0.22), rgb(var(--luz-a) / 0.08) 40%, rgb(var(--luz-a) / 0.02) 70%, rgb(var(--luz-a) / 0) 100%);
+      radial-gradient(70% 34% at 50% -4%, rgb(var(--luz-a) / 0.55), rgb(var(--luz-a) / 0.22) 40%, rgb(var(--luz-a) / 0.06) 70%, rgb(var(--luz-a) / 0) 100%),
+      radial-gradient(55% 40% at 104% 52%, rgb(var(--luz-b) / 0.34), rgb(var(--luz-b) / 0.12) 45%, rgb(var(--luz-b) / 0.03) 75%, rgb(var(--luz-b) / 0) 100%),
+      radial-gradient(60% 30% at 0% 100%, rgb(var(--luz-a) / 0.22), rgb(var(--luz-a) / 0.07) 45%, rgb(var(--luz-a) / 0) 100%);
   }
 
-  .dark [data-paleta="azul"],
-  [data-paleta="azul"].dark {
+  .dark [data-paleta="aura"],
+  [data-paleta="aura"].dark {
     /*
      * Repetidos do <html> de propósito: o bloco do claro, acima, redefine
      * fundo e vidro NA DIV da paleta, e sem isto o escuro herdava vidro
-     * branco a 70% — cartão branco com texto branco. Foi o "BEM BEM ruim".
+     * branco — cartão branco com texto branco (o "BEM BEM ruim" de 28/11).
      */
-    --fundo: 11 17 32;
-    --superficie: 22 30 50;
-    --vidro-fundo: 160 190 255;
-    --vidro-fundo-alpha: 0.12;
-    --vidro-linha: 190 210 255;
-    --vidro-linha-alpha: 0.16;
-    --luz-a: 10 132 255;
-    --luz-b: 150 110 255;
-    --primary: 10 132 255;
-    --primary-hover: 64 156 255;
+    --fundo: 14 11 26;
+    --superficie: 28 22 46;
+    --vidro-fundo: 210 190 255;
+    --vidro-fundo-alpha: 0.075;
+    --vidro-linha: 255 255 255;
+    --vidro-linha-alpha: 0.1;
+    --luz-a: 124 77 255;
+    --luz-b: 168 85 247;
+    --primary: 124 92 255;
+    --primary-hover: 142 114 255;
     --primary-text: 255 255 255;
-    --primary-forte: 120 182 255;
-    --primary-light: 22 52 96;
-    --primary-border: 36 78 140;
-    --verde: 10 132 255;
-    --verde-light: 22 52 96;
-    --verde-texto: 100 170 255;
+    --primary-forte: 196 178 255;
+    --primary-light: 40 30 78;
+    --primary-border: 72 56 140;
+    --verde: 124 92 255;
+    --verde-light: 40 30 78;
+    --verde-texto: 196 178 255;
     --ambar: 255 159 10;
     --ambar-light: 66 44 16;
     --ambar-soft: 88 60 20;

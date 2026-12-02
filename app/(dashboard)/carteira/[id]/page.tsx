@@ -137,7 +137,7 @@ export default function ClientePage() {
             <ul className={cn(CARTAO, "px-4")}>
               {reunioes.map((r) => (
                 <li key={r.id} className="flex items-center gap-3 border-b border-neutro-border py-3 last:border-b-0">
-                  <span className="flex h-9 w-14 shrink-0 items-center justify-center rounded-[10px] bg-[#AF52DE]/10 font-mono text-[13px] font-bold tabular-nums text-[#8E3CC0] dark:bg-[#AF52DE]/25 dark:text-[#E2B6FF]">
+                  <span className="flex h-9 w-14 shrink-0 items-center justify-center rounded-[10px] bg-[#E056C9]/10 font-mono text-[13px] font-bold tabular-nums text-[#8E3CC0] dark:bg-[#E056C9]/25 dark:text-[#E2B6FF]">
                     {partesNoBrasil(r.data_hora).hora}
                   </span>
                   <div className="min-w-0 flex-1">

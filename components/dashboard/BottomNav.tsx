@@ -262,13 +262,17 @@ export function BottomNav({
                         className={cn(
                           "flex h-[42px] w-full max-w-[64px] items-center justify-center rounded-full",
                           "transition-colors duration-200 motion-reduce:transition-none",
-                          ativo ? "bg-primary-light" : "bg-transparent",
+                          // A aba ativa é a pílula cheia das referências
+                          // (Aura, 02/12/2026), com um brilho da própria cor.
+                          ativo
+                            ? "bg-primary shadow-[0_6px_20px_-6px_rgb(var(--primary)/0.8)]"
+                            : "bg-transparent",
                         )}
                       >
                         <Icon
                           size={23}
                           className={
-                            ativo ? "text-primary-forte" : "text-neutro-icon"
+                            ativo ? "text-primary-text" : "text-neutro-icon"
                           }
                         />
                       </span>

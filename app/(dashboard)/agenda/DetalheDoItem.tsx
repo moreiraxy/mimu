@@ -23,9 +23,9 @@ import { cn } from "@/lib/utils";
 
 export const ehTarefa = (item: { id: string }) => item.id.startsWith(PREFIXO_TAREFA);
 
-/** Cor do bloco: azul para reunião, roxo para tarefa/compromisso do Orquestra. */
+/** Cor do bloco: roxo (primary) para reunião, rosa-orquídea para tarefa/compromisso do Orquestra. */
 export function corDoItem(item: AgendamentoComCliente): string {
-  if (ehTarefa(item)) return "bg-[#AF52DE]/15 border-[#AF52DE]/50 text-escuro";
+  if (ehTarefa(item)) return "bg-[#E056C9]/15 border-[#E056C9]/50 text-escuro";
   if (item.status === "concluido") return "bg-escuro/[0.04] border-escuro/15 text-neutro-muted line-through";
   if (item.status === "nao_compareceu") return "bg-erro-light border-erro/40 text-erro-texto";
   return "bg-primary/15 border-primary/50 text-escuro";
@@ -129,7 +129,7 @@ export function DetalheDoItem({
           <span
             className={cn(
               "mt-1 size-3 shrink-0 rounded-full",
-              tarefa ? "bg-[#AF52DE]" : "bg-primary",
+              tarefa ? "bg-[#E056C9]" : "bg-primary",
             )}
           />
           <div className="min-w-0 flex-1">
@@ -148,7 +148,7 @@ export function DetalheDoItem({
 
         <div className="flex flex-col gap-2 rounded-[18px] bg-escuro/[0.04] p-4 text-[15px] text-escuro">
           <p className="flex items-center gap-2">
-            {tarefa ? <Bell className="size-4 text-[#AF52DE]" /> : <Clock className="size-4 text-primary-forte" />}
+            {tarefa ? <Bell className="size-4 text-[#E056C9]" /> : <Clock className="size-4 text-primary-forte" />}
             <span className="font-bold tabular-nums">{hora(item.data_hora)}</span>
             {!tarefa && fim && <span className="text-neutro-muted">até {fim}</span>}
             <span className="ml-auto rounded-full bg-escuro/[0.06] px-2 py-0.5 text-[11px] font-bold text-neutro-muted">

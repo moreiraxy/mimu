@@ -9,7 +9,7 @@ import { useToast } from "@/hooks/useToast";
 import { PageHeader } from "@/components/PageHeader";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { ESTAGIOS, ordenarTarefas, quandoCurto } from "@/lib/carteira";
-import { CAMPO, CARTAO, Iniciais, ROTULO, SeloEstagio } from "@/components/carteira/pecas";
+import { CAMPO, CARTAO, Iniciais, ROTULO, SeloEstagio, pilula } from "@/components/carteira/pecas";
 import type { StatusCarteira } from "@/types/database";
 import { cn } from "@/lib/utils";
 
@@ -74,7 +74,7 @@ function Carteira() {
           <button
             type="button"
             onClick={() => setNovo((v) => !v)}
-            className="flex h-10 items-center gap-1.5 rounded-full bg-primary px-4 text-[14px] font-bold text-primary-text shadow-[0_6px_20px_-8px_rgba(10,132,255,0.7)]"
+            className="flex h-10 items-center gap-1.5 rounded-full bg-primary px-4 text-[14px] font-bold text-primary-text shadow-[0_6px_20px_-8px_rgb(var(--primary)/0.8)]"
           >
             <Plus className="size-4" /> Cliente
           </button>
@@ -112,7 +112,7 @@ function Carteira() {
       )}
 
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <label className={cn(CARTAO, "flex flex-1 items-center gap-2 px-4 py-2.5")}>
+        <label className="vidro-card flex h-12 flex-1 items-center gap-2.5 rounded-full px-5">
           <Search className="size-4 text-neutro-muted" />
           <input
             value={busca}
@@ -127,10 +127,7 @@ function Carteira() {
               key={e.id}
               type="button"
               onClick={() => setFiltro(e.id)}
-              className={cn(
-                "h-9 shrink-0 rounded-full px-3.5 text-[13px] font-bold transition",
-                filtro === e.id ? "bg-primary text-primary-text" : "vidro-card text-escuro",
-              )}
+              className={pilula(filtro === e.id)}
             >
               {e.label}
             </button>
